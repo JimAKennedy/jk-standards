@@ -50,3 +50,19 @@ skill-evals), per `/jk:auto`.
   re-exchanges mid-suite, it needs a fresh JWT for each exchange, not one
   static token file. S02's design must settle this (a token provider that
   calls the request URL, or one client per run).
+
+## 2026-12-07 — executing M002/S01, Task 1
+
+- **Judgment call:** the runbook lives at `docs/wif-setup.md` and is mapped
+  only from `oidc-claims.yml` for now. — **Why:** that workflow is the only
+  current source the runbook describes. `skill-evals.yml` does not read the
+  variables until S02, which adds it as a mapped source.
+- **Judgment call:** the service account gets the `developer` organization
+  role. — **Why:** the only other role Anthropic documents is `admin`, and
+  the rule's `workspace:inference` scope is the effective ceiling anyway.
+- **Judgment call:** the runbook names three repository variables:
+  `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID` and
+  `ANTHROPIC_SERVICE_ACCOUNT_ID`, which are the SDK's own environment
+  variable names. — **Why:** S02 can then map `vars.X` to `env.X` one to
+  one. Whether Dependabot-triggered runs can read repository variables is
+  checked against S01's Dependabot evidence, not assumed.

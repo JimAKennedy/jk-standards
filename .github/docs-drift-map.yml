@@ -77,6 +77,11 @@ mappings:
     doc: "docs/skill-evals.md"
     reason: "skill-evals.md documents the eval discipline: two-arm semantics, require_lift, config provenance, and the CI/release/schedule surfaces. A harness or corpus change that shifts any of those without a doc update ships a discipline doc that lies."
 
+  - sources:
+      - ".github/workflows/oidc-claims.yml"
+    doc: "docs/wif-setup.md"
+    reason: "wif-setup.md tells an org admin to write the federation rule against claims observed with oidc-claims.yml, and cites that workflow's audience input and its output. A change to the workflow's inputs or output without a runbook update leaves the runbook's first step describing a diagnostic that no longer behaves that way."
+
 # Cannot-drift registry: docs explicitly declared un-driftable. Each entry
 # names a `doc` that deliberately has no `mappings` rule and records the
 # `reason` it cannot drift, so the completeness check can distinguish a

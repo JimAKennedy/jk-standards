@@ -68,3 +68,20 @@ diagnostic), per `/jk:auto`.
   2026-12-08, taken from GitHub's UTC secret timestamps. The local date is
   2026-12-07. They were corrected in a dedicated commit, with the UTC
   timestamps kept and labelled where they record the secret updates.
+
+## 2026-12-07 — executing M001/S01, Task 2
+
+- **Judgment call:** `tests/test_oidc_claims_workflow.py` reads the
+  workflow's `on:` key as `wf.get("on", wf.get(True))`, with a comment. —
+  **Why:** the plan said "the same way the other workflow tests do", but no
+  existing test loads a workflow's `on:` key. The YAML-1.1 boolean
+  behaviour it names is real, so handling it inline is obviously right.
+- **Judgment call:** the consumer example in `adopt-in-a-repo.mdx` pins
+  `@<tag>` and `toolkit-ref: <tag>` ("the first release that ships it")
+  rather than a real version. — **Why:** no released tag contains
+  `oidc-claims.yml` yet, so a concrete pin such as `v0.19.0` would resolve
+  (and pass `release-pins`) while pointing at a release without the file.
+  M005/S02 bumps the adoption pins at release.
+- **Judgment call:** the CHANGELOG entry leaves out "this repo's `ci.yml`
+  calls it". — **Why:** Task 3 is what wires the call, so that sentence is
+  added in Task 3's commit, to stay true at each commit.

@@ -13,7 +13,7 @@ Status: current (2026-12-07)
 ## Task status
 
 - [x] Task 1 — `jk-standards oidc-claims` decoder and its CLI docs
-- [ ] Task 2 — reusable `oidc-claims.yml` and its consumer docs
+- [x] Task 2 — reusable `oidc-claims.yml` and its consumer docs
 - [ ] Task 3 — wire the diagnostic into `ci.yml` and `ci-complete`
 
 ## Definition of Done

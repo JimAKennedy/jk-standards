@@ -125,6 +125,39 @@ jobs:
       local-config: .pre-commit-config.local.yaml  # optional; empty = skip
 ```
 
+## Step 5b (optional) — Observe your OIDC claims
+
+Before writing a federation rule that lets CI authenticate without a stored
+secret — Anthropic Workload Identity Federation, or a cloud provider's OIDC
+trust policy — look at what your runs' tokens actually claim. Rules match on
+claims such as `sub`, `repository_id`, `ref`, `event_name` and `actor`, and
+documentation examples go stale: GitHub changed the default `sub` format for
+repositories created after 2026-07-15. The `oidc-claims.yml` reusable
+workflow prints a run's decoded claims and never the token itself:
+
+```yaml
+# .github/workflows/oidc-claims.yml
+name: oidc-claims
+on: [pull_request, push, workflow_dispatch]
+
+permissions:
+  contents: read
+  id-token: write   # the caller must grant it; a called workflow cannot exceed it
+
+jobs:
+  claims:
+    uses: JimAKennedy/jk-standards/.github/workflows/oidc-claims.yml@<tag>
+    with:
+      toolkit-ref: <tag>                      # the first release that ships it
+      audience: https://api.anthropic.com     # optional; empty = GitHub's default
+```
+
+Run it on every event type your rule must admit — a push to the default
+branch, a pull request, a scheduled run — and write the rule against what it
+prints. A run that cannot obtain a token, such as a pull request from a fork,
+prints a notice and passes: that absence is itself what the rule has to
+account for.
+
 ## Step 6 (optional) — Enable inventory gating
 
 If your prose says things like "N presets ship" or "N chapters in the

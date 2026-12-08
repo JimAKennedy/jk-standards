@@ -4,6 +4,19 @@ All notable changes to jk-standards are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`oidc-claims.yml` reusable workflow and the `jk-standards oidc-claims`
+  verb** (`.github/workflows/oidc-claims.yml`, `src/jk_standards/oidc_claims.py`;
+  secrets-hygiene M001, `docs/plans/secrets-hygiene/ledger.md`): prints the
+  decoded claims of a run's GitHub Actions OIDC token so federation rules
+  are written against observed claims. The token itself is never printed —
+  the decoder is tested to keep the token and each of its segments out of
+  every output — and a run that cannot obtain a token passes with a notice
+  rather than failing. The workflow also runs on its own weekly schedule.
+
 ## [0.19.0] - 2026-09-20
 
 ### Changed

@@ -1,0 +1,47 @@
+---
+class: plan
+---
+
+# M001 decisions
+
+Status: current (2026-12-08)
+
+Append-only record of every question, answer, and choice made on the user's
+behalf while planning and executing M001 (secrets-hygiene: OIDC claims
+diagnostic), per `/jk:auto`.
+
+## 2026-12-08 — planning M001/S01
+
+- **Q:** Approve the S01 design: the decoder is a new `jk-standards
+  oidc-claims` CLI subcommand (so a test can prove the token is never
+  printed), called from a reusable `oidc-claims.yml` that passes with a
+  "no token" report rather than failing? — **A:** Approve.
+- **Q:** What should the `audience` input default to? — **A:** GitHub's
+  default (empty input). `ci.yml` passes `https://api.anthropic.com`
+  explicitly.
+- **Q:** What happens to the untracked `VISION-secrets-hygiene.md` and
+  `PROPOSAL-openspec-split.md`? — **A:** Leave them untracked. The run
+  stages only explicit paths.
+- **Decision:** S01 is classified **bounded**. — **Why:** it follows the
+  existing reusable-workflow pattern (`toolkit-ref` input, pip-from-git,
+  SHA-pinned actions, a smoke call from `ci.yml`) and changes no existing
+  interface.
+- **Decision:** The workflow schedules itself (`schedule`, on the same
+  Monday cron as `skill-evals.yml`) rather than adding a schedule to
+  `ci.yml`. — **Why:** `skill-evals.yml` already sets this pattern, and a
+  scheduled `ci.yml` would re-run the whole CI weekly.
+- **Decision:** CLI exit codes: 0 means claims decoded; 1 means stdin held a
+  token-service error response, which is reported; 2 means malformed input.
+  The workflow turns 1 into a passing "no token issued" notice and lets 2
+  fail. — **Why:** a refused token is the diagnostic finding M002/S01 needs
+  (R5), but a decoder bug must be loud. This follows the CLI's
+  0/1/2 convention.
+- **Decision:** The token response is piped from `curl` straight into the
+  decoder, so the raw token is never held in a shell variable, never
+  echoed, and never extracted with `jq`. — **Why:** the "never printed"
+  guarantee then rests on the tested decoder alone.
+- **Decision:** README §3's "Five `workflow_call` workflows ship today" is
+  corrected in this slice. It was already stale (`skill-evals.yml` made
+  six), and the new workflow makes seven. — **Why:** the slice has to edit
+  that sentence anyway to describe its own deliverable, and leaving a count
+  it knows is wrong would be dishonest.

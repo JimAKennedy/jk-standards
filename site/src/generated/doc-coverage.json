@@ -466,7 +466,7 @@
       "signals": {
         "docstring": true,
         "drift": true,
-        "mention": false
+        "mention": true
       }
     },
     {

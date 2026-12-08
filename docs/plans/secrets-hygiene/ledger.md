@@ -23,13 +23,14 @@ Actions OIDC tokens claim for each kind of run, without ever exposing a token,
 and jk-standards itself runs the diagnostic on every event type that will
 later authenticate to Anthropic.
 **Branch:** milestone/M001-oidc-claims
-**Status:** planned
+**Status:** in-progress
 
 ### Slice M001/S01 — Claims diagnostic workflow
 
+**Plan:** M001-S01-plan.md
 **Validation:** format, unit, discipline, gate
 **Evidence:** evidence/M001-S01.md
-**Status:** open
+**Status:** in-progress
 
 **Definition of Done**
 

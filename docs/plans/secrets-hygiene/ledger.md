@@ -57,13 +57,14 @@ Anthropic key. Same-repo PRs, `main` and the weekly drift run are all gated,
 a fork PR can never obtain a token, and consumers passing a key to
 `skill-evals.yml` see no change.
 **Branch:** milestone/M002-federated-evals
-**Status:** planned
+**Status:** in-progress
 
 ### Slice M002/S01 — Observe the claims and set up federation
 
+**Plan:** M002-S01-plan.md
 **Validation:** live, discipline
 **Evidence:** evidence/M002-S01.md
-**Status:** open
+**Status:** in-progress
 
 **Definition of Done**
 

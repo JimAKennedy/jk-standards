@@ -59,3 +59,20 @@ def test_no_token_paths_pass():
     assert 'if [ "$rc" -eq 1 ]; then' in run
     no_url_branch = run.split('if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then', 1)[1]
     assert no_url_branch.split("fi", 1)[0].rstrip().endswith("exit 0")
+
+
+CI = REPO_ROOT / ".github" / "workflows" / "ci.yml"
+
+
+def test_ci_calls_diagnostic():
+    job = _load(CI)["jobs"]["oidc-claims-smoke"]
+    assert job["uses"] == "./.github/workflows/oidc-claims.yml"
+    assert job["with"]["toolkit-ref"] == "${{ github.sha }}"
+    assert job["with"]["audience"] == "https://api.anthropic.com"
+
+
+def test_ci_complete_requires_diagnostic():
+    gate = _load(CI)["jobs"]["ci-complete"]
+    assert "oidc-claims-smoke" in gate["needs"]
+    script = "\n".join(step.get("run", "") for step in gate["steps"])
+    assert "needs.oidc-claims-smoke.result" in script

@@ -14,19 +14,19 @@ Status: current (2026-12-07)
 
 - [x] Task 1 — `jk-standards oidc-claims` decoder and its CLI docs
 - [x] Task 2 — reusable `oidc-claims.yml` and its consumer docs
-- [ ] Task 3 — wire the diagnostic into `ci.yml` and `ci-complete`
+- [x] Task 3 — wire the diagnostic into `ci.yml` and `ci-complete`
 
 ## Definition of Done
 
-- [ ] A reusable `oidc-claims.yml` requests an OIDC token for a
+- [x] A reusable `oidc-claims.yml` requests an OIDC token for a
       caller-supplied audience and prints only its decoded claims. A test
       proves the raw token, its signature, and anything that could be
       exchanged for a credential never reach the log.
-- [ ] jk-standards calls the diagnostic on `push` to `main`,
+- [x] jk-standards calls the diagnostic on `push` to `main`,
       `pull_request`, `workflow_dispatch`, and the existing weekly schedule
-- [ ] The `workflow-permissions` check passes over the new call, which
+- [x] The `workflow-permissions` check passes over the new call, which
       needs `id-token: write`
-- [ ] Consumer-facing docs say how to adopt the diagnostic and why
+- [x] Consumer-facing docs say how to adopt the diagnostic and why
       federation rules are written against its output
 
 ## Validation

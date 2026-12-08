@@ -15,7 +15,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   are written against observed claims. The token itself is never printed —
   the decoder is tested to keep the token and each of its segments out of
   every output — and a run that cannot obtain a token passes with a notice
-  rather than failing. The workflow also runs on its own weekly schedule.
+  rather than failing. This repo's `ci.yml` calls it on every push and pull
+  request (gated by `ci-complete`); the workflow also runs on its own weekly
+  schedule.
 
 ## [0.19.0] - 2026-09-20
 

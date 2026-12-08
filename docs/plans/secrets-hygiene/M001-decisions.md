@@ -85,3 +85,10 @@ diagnostic), per `/jk:auto`.
 - **Judgment call:** the CHANGELOG entry leaves out "this repo's `ci.yml`
   calls it". — **Why:** Task 3 is what wires the call, so that sentence is
   added in Task 3's commit, to stay true at each commit.
+
+## 2026-12-07 — executing M001/S01, Task 3
+
+- **Judgment call:** the info-level actionlint/shellcheck note (SC2086) in
+  `ci.yml`'s existing `eval-paths` step is left as is. — **Why:** it is
+  identical on `main`, outside this slice, and fixing it would widen the
+  diff. It is listed in the M001 report for a separate fix.

@@ -30,24 +30,24 @@ later authenticate to Anthropic.
 **Plan:** M001-S01-plan.md
 **Validation:** format, unit, discipline, gate
 **Evidence:** evidence/M001-S01.md
-**Status:** in-progress
+**Status:** done
 
 **Definition of Done**
 
-- [ ] A reusable `oidc-claims.yml` requests an OIDC token for a
+- [x] A reusable `oidc-claims.yml` requests an OIDC token for a
       caller-supplied audience and prints only its decoded claims. A test
       proves the raw token, its signature, and anything that could be
       exchanged for a credential never reach the log.
-- [ ] jk-standards calls the diagnostic on `push` to `main`,
+- [x] jk-standards calls the diagnostic on `push` to `main`,
       `pull_request`, `workflow_dispatch`, and the existing weekly schedule
-- [ ] The `workflow-permissions` check passes over the new call, which
+- [x] The `workflow-permissions` check passes over the new call, which
       needs `id-token: write`
-- [ ] Consumer-facing docs say how to adopt the diagnostic and why
+- [x] Consumer-facing docs say how to adopt the diagnostic and why
       federation rules are written against its output
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| C1 | Ship a reusable OIDC-claims diagnostic so real claims (including the post-2026-07-15 immutable `sub` format) can be observed on `main`-sourced events: Dependabot and scheduled runs always take their workflow from the default branch. Assess-time addition, replacing the vision's throwaway spike workflow | `.github/workflows/oidc-claims.yml`, `.github/workflows/ci.yml`, `docs/` | pytest cases for the claims decoder, including a token-never-printed case; `workflow-permissions` green over `ci.yml` | `open` |
+| C1 | Ship a reusable OIDC-claims diagnostic so real claims (including the post-2026-07-15 immutable `sub` format) can be observed on `main`-sourced events: Dependabot and scheduled runs always take their workflow from the default branch. Assess-time addition, replacing the vision's throwaway spike workflow | `.github/workflows/oidc-claims.yml`, `.github/workflows/ci.yml`, `docs/` | pytest cases for the claims decoder, including a token-never-printed case; `workflow-permissions` green over `ci.yml` | `done` |
 
 ## Milestone M002 — Federated skill-evals
 

@@ -4,13 +4,13 @@ class: plan
 
 # M001 decisions
 
-Status: current (2026-12-08)
+Status: current (2026-12-07)
 
 Append-only record of every question, answer, and choice made on the user's
 behalf while planning and executing M001 (secrets-hygiene: OIDC claims
 diagnostic), per `/jk:auto`.
 
-## 2026-12-08 — planning M001/S01
+## 2026-12-07 — planning M001/S01
 
 - **Q:** Approve the S01 design: the decoder is a new `jk-standards
   oidc-claims` CLI subcommand (so a test can prove the token is never

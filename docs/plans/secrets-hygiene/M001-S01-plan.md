@@ -4,7 +4,7 @@ class: plan
 
 # M001/S01 plan — Claims diagnostic workflow
 
-Status: current (2026-12-08)
+Status: current (2026-12-07)
 
 **Slice:** M001/S01, in `docs/plans/secrets-hygiene/ledger.md`
 **Rows:** C1

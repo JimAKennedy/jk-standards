@@ -36,3 +36,11 @@ gate: scripts/verify.sh
 # money per run — it is deliberately absent from `discipline` and `gate`.
 # The make target lands with slice M002/S01 of the skill-evals ledger.
 eval: make eval
+
+# A real run against GitHub or a provider, not a simulation (docs/plans/
+# secrets-hygiene). Not automatable: the slice performs the named live run —
+# a CI run on github.com, or a local command against real repos, the real
+# keychain or a real provider — and records the run ID or the command's
+# output in the slice's evidence file. A `live` slice is not done until that
+# record exists; "the unit tests pass" does not discharge it.
+live: manual — perform the slice's live run and record its run ID or output in the evidence file

@@ -1,0 +1,87 @@
+# Reusable OIDC-claims diagnostic. Consume from a pinned tag:
+#
+#   permissions:
+#     contents: read
+#     id-token: write        # the caller must grant this — a called workflow
+#                            # can never exceed its caller's token scope
+#   jobs:
+#     oidc-claims:
+#       uses: JimAKennedy/jk-standards/.github/workflows/oidc-claims.yml@<tag>
+#       with:
+#         toolkit-ref: <tag>
+#         audience: https://api.anthropic.com   # optional; empty = GitHub's default
+#
+# Prints the decoded claims of this run's GitHub Actions OIDC token — `sub`,
+# `repository_id`, `ref`, `event_name`, `actor`, and the rest — and never the
+# token itself (`jk-standards oidc-claims`, tested never to print the token or
+# any of its segments). Federation rules (Anthropic Workload Identity
+# Federation, cloud OIDC trust policies) match on these claims, and
+# documentation examples go stale: GitHub's default `sub` format changed for
+# repositories created after 2026-07-15. Write a rule against claims observed
+# here, on each event type the rule must admit.
+#
+# A run that cannot obtain a token (a fork pull request, possibly a Dependabot
+# one) prints a notice and passes: "no token" is itself the finding, and a
+# diagnostic must never block a pull request. A decoder failure still fails.
+#
+# The weekly schedule and workflow_dispatch exercise the scheduled and manual
+# event types in this repository; consumers schedule their own caller.
+
+name: oidc-claims
+
+on:
+  workflow_call:
+    inputs:
+      toolkit-ref:
+        description: jk-standards ref to install (pin to the same tag as the workflow)
+        type: string
+        default: main
+      audience:
+        description: OIDC audience to request; empty means GitHub's default audience
+        type: string
+        default: ""
+      python-version:
+        type: string
+        default: "3.12"
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+# id-token: write is the whole point; contents: read is the baseline. Nothing
+# is checked out — the job reads no file from the caller's tree.
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  claims:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ inputs.python-version || '3.12' }}
+
+      - name: Install jk-standards
+        run: pip install "git+https://github.com/JimAKennedy/jk-standards@${{ inputs.toolkit-ref || 'main' }}"
+
+      # The token response is piped from curl straight into the decoder: it is
+      # never held in a shell variable, never extracted with jq, never echoed.
+      - name: Decode this run's OIDC claims
+        env:
+          AUDIENCE: ${{ inputs.audience }}
+        run: |
+          echo "event=${GITHUB_EVENT_NAME} actor=${GITHUB_ACTOR} ref=${GITHUB_REF}"
+          if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+            echo "::notice::oidc-claims: no OIDC token available to this run (event=${GITHUB_EVENT_NAME}, actor=${GITHUB_ACTOR})"
+            exit 0
+          fi
+          url="${ACTIONS_ID_TOKEN_REQUEST_URL}"
+          if [ -n "${AUDIENCE}" ]; then url="${url}&audience=${AUDIENCE}"; fi
+          rc=0
+          curl -sS -H "Authorization: Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${url}" \
+            | jk-standards oidc-claims || rc=$?
+          if [ "$rc" -eq 1 ]; then
+            echo "::notice::oidc-claims: token request refused for this run (event=${GITHUB_EVENT_NAME}, actor=${GITHUB_ACTOR})"
+            exit 0
+          fi
+          exit "$rc"

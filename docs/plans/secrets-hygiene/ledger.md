@@ -4,15 +4,15 @@ class: gated
 
 # Secrets Hygiene Ledger
 
-Status: current (2026-12-08)
+Status: current (2026-12-07)
 
 **Source:** VISION-secrets-hygiene.md (repo root, 2026-12-07), refined at
-assess time on 2026-12-08 with the decisions and additions recorded under
+assess time on 2026-12-07 with the decisions and additions recorded under
 "Decisions adopted at assess" below. Every R item, the §6 interim action,
 decision D3, the assess-time claims-diagnostic item (C1) and the three
 assess-time rotate additions (A1–A3) are each exactly one row. Two of the
 vision's "Origin" facts were already stale at assess (PR #138 merged green
-and drift issue #136 closed after the 2026-12-08 key rotation). The
+and drift issue #136 closed after the key rotation (GitHub secret timestamps 2026-12-07 UTC)). The
 motivation stands. The vision file is research and may be deleted now that
 this ledger is the plan of record.
 
@@ -23,30 +23,31 @@ Actions OIDC tokens claim for each kind of run, without ever exposing a token,
 and jk-standards itself runs the diagnostic on every event type that will
 later authenticate to Anthropic.
 **Branch:** milestone/M001-oidc-claims
-**Status:** planned
+**Status:** done
 
 ### Slice M001/S01 — Claims diagnostic workflow
 
+**Plan:** M001-S01-plan.md
 **Validation:** format, unit, discipline, gate
 **Evidence:** evidence/M001-S01.md
-**Status:** open
+**Status:** done
 
 **Definition of Done**
 
-- [ ] A reusable `oidc-claims.yml` requests an OIDC token for a
+- [x] A reusable `oidc-claims.yml` requests an OIDC token for a
       caller-supplied audience and prints only its decoded claims. A test
       proves the raw token, its signature, and anything that could be
       exchanged for a credential never reach the log.
-- [ ] jk-standards calls the diagnostic on `push` to `main`,
+- [x] jk-standards calls the diagnostic on `push` to `main`,
       `pull_request`, `workflow_dispatch`, and the existing weekly schedule
-- [ ] The `workflow-permissions` check passes over the new call, which
+- [x] The `workflow-permissions` check passes over the new call, which
       needs `id-token: write`
-- [ ] Consumer-facing docs say how to adopt the diagnostic and why
+- [x] Consumer-facing docs say how to adopt the diagnostic and why
       federation rules are written against its output
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| C1 | Ship a reusable OIDC-claims diagnostic so real claims (including the post-2026-07-15 immutable `sub` format) can be observed on `main`-sourced events: Dependabot and scheduled runs always take their workflow from the default branch. Assess-time addition, replacing the vision's throwaway spike workflow | `.github/workflows/oidc-claims.yml`, `.github/workflows/ci.yml`, `docs/` | pytest cases for the claims decoder, including a token-never-printed case; `workflow-permissions` green over `ci.yml` | `open` |
+| C1 | Ship a reusable OIDC-claims diagnostic so real claims (including the post-2026-07-15 immutable `sub` format) can be observed on `main`-sourced events: Dependabot and scheduled runs always take their workflow from the default branch. Assess-time addition, replacing the vision's throwaway spike workflow | `.github/workflows/oidc-claims.yml`, `.github/workflows/ci.yml`, `docs/` | pytest cases for the claims decoder, including a token-never-printed case; `workflow-permissions` green over `ci.yml` | `done` |
 
 ## Milestone M002 — Federated skill-evals
 
@@ -130,14 +131,14 @@ a fork PR can never obtain a token, and consumers passing a key to
 - [ ] `ANTHROPIC_API_KEY` and `ANTHROPIC_WORKSPACE_ID` are deleted from both
       the Actions and the Dependabot stores, and a fresh PR run afterwards is
       still green (run ID recorded)
-- [ ] The 2026-12-08 key is deactivated in the Claude Console
+- [ ] The key set by hand at the 2026-12-07 UTC rotation is deactivated in the Claude Console
 - [ ] A key-free run on the scheduled path (`workflow_dispatch` on `main`
       after merge, or the next Monday run) is recorded
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
 | R7 | Cut over and retire the stored key. The stores are emptied before merge on purpose: a green run with no key present is the proof. Other eval-path PRs fail between the deletion and the merge, a minutes-long window in a single-maintainer repo | `.github/workflows/ci.yml`, repo secret stores, Claude Console | `gh secret list` and `gh secret list --app dependabot` output plus the key-free run IDs in `evidence/M002-S03.md` | `open` |
-| I1 | §6 interim action: rotate the dead key by hand to unblock CI until federation lands | — | done outside the ledger on 2026-12-08: both stores updated; run 47957934087 green (10 passed); PR #138 green and merged; issue #136 closed | `accepted` |
+| I1 | §6 interim action: rotate the dead key by hand to unblock CI until federation lands | — | done outside the ledger on 2026-12-07 (GitHub secret timestamps 2026-12-07 UTC): both stores updated; run 47957934087 green (10 passed); PR #138 green and merged; issue #136 closed | `accepted` |
 | D3 | Deactivate old Anthropic keys automatically through the Admin API | — | declined at assess: it would need an Admin API key, a long-lived and highly privileged secret, which this programme exists to remove; `rotate` reminds the operator to deactivate in the Console instead | `accepted` |
 
 ## Milestone M003 — The secrets standard, readable and checkable
@@ -305,9 +306,9 @@ reminder on the operator's Mac says when something is due.
 |---|---|---|---|---|
 | R14 | `secrets rotate <name>`: the human-in-the-loop flow (provider console, no-echo prompt, keychain, check, push, audit, revoke reminder) | `src/jk_standards/`, `src/jk_standards/cli.py` | pytest cases over fake backend, fake `gh` and stubbed checkers covering the check-failure stop | `open` |
 | R16 | Mint-provider interface with no required implementations; Anthropic and GitHub fine-grained tokens documented as manual-mint; OpenRouter creation API to be verified | `src/jk_standards/`, `docs/secrets-standard.md` | pytest case that a manual provider routes to the prompt; OpenRouter finding recorded in evidence | `open` |
-| A1 | `secrets rotate <repo>`: rotate every due secret the repo declares (assess-time addition, 2026-12-08) | `src/jk_standards/cli.py` | pytest cases for repo-scoped selection | `open` |
-| A2 | `secrets rotate --all`: discover the repos cloned under the repos root and rotate their due secrets, a shared value prompted once; the per-repo `jk-standards.yaml` declarations are the target source (assess-time addition, 2026-12-08) | `src/jk_standards/` | pytest cases for discovery, unmanaged-repo skip and shared-value dedupe; `live` run in evidence | `open` |
-| A3 | Due-only by default for `rotate <repo>` and `rotate --all`; `--force` rotates everything (assess-time addition, 2026-12-08) | `src/jk_standards/cli.py` | pytest cases for the due predicate and the `--force` override | `open` |
+| A1 | `secrets rotate <repo>`: rotate every due secret the repo declares (assess-time addition, 2026-12-07) | `src/jk_standards/cli.py` | pytest cases for repo-scoped selection | `open` |
+| A2 | `secrets rotate --all`: discover the repos cloned under the repos root and rotate their due secrets, a shared value prompted once; the per-repo `jk-standards.yaml` declarations are the target source (assess-time addition, 2026-12-07) | `src/jk_standards/` | pytest cases for discovery, unmanaged-repo skip and shared-value dedupe; `live` run in evidence | `open` |
+| A3 | Due-only by default for `rotate <repo>` and `rotate --all`; `--force` rotates everything (assess-time addition, 2026-12-07) | `src/jk_standards/cli.py` | pytest cases for the due predicate and the `--force` override | `open` |
 
 ### Slice M004/S04 — Monthly reminder
 
@@ -402,7 +403,7 @@ whole programme ships in a release that consumers can pin.
 
 ## Decisions adopted at assess
 
-- **D1 — PR policy (2026-12-08):** (b). Same-repo PRs run the evals under
+- **D1 — PR policy (2026-12-07):** (b). Same-repo PRs run the evals under
   WIF, fork PRs skip with a visible notice, and claim restrictions exclude
   forks where possible. **Recorded fallback:** if M002/S01's observed claims
   cannot distinguish a same-repo PR from a fork PR in a rule, the policy

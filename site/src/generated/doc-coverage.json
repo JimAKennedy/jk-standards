@@ -466,7 +466,7 @@
       "signals": {
         "docstring": true,
         "drift": true,
-        "mention": false
+        "mention": true
       }
     },
     {
@@ -725,7 +725,7 @@
       "documented": true,
       "file": "src/jk_standards/cli.py",
       "kind": "function",
-      "lineno": 62,
+      "lineno": 63,
       "name": "main",
       "signals": {
         "docstring": false,
@@ -1151,6 +1151,42 @@
         "docstring": true,
         "drift": false,
         "mention": false
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/oidc_claims.py",
+      "kind": "function",
+      "lineno": 39,
+      "name": "decode_claims",
+      "signals": {
+        "docstring": true,
+        "drift": false,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/oidc_claims.py",
+      "kind": "function",
+      "lineno": 81,
+      "name": "main",
+      "signals": {
+        "docstring": true,
+        "drift": false,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/oidc_claims.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "oidc_claims",
+      "signals": {
+        "docstring": true,
+        "drift": false,
+        "mention": true
       }
     },
     {

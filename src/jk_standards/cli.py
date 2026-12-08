@@ -6,6 +6,7 @@
   jk-standards list          list available checks
   jk-standards install-skills    vendor skills from skills-lock.json
   jk-standards install-commands  vendor workflow commands from skills-lock.json
+  jk-standards oidc-claims       decode an OIDC token from stdin; print claims only
 
 Exit codes: 0 clean, 1 violations found, 2 usage/config error.
 """
@@ -17,7 +18,7 @@ import os
 import sys
 from pathlib import Path
 
-from jk_standards import __version__, emit, skills_install
+from jk_standards import __version__, emit, oidc_claims, skills_install
 from jk_standards.checks import CHECKS, STATIC_CHECKS, doc_coverage
 from jk_standards.config import ConfigError, load_config
 from jk_standards.gitutil import GitError
@@ -73,6 +74,10 @@ def main(argv: list[str] | None = None) -> int:
     commands_argv = _extract_verb_argv(raw, "install-commands")
     if commands_argv is not None:
         return skills_install.commands_main(commands_argv)
+
+    claims_argv = _extract_verb_argv(raw, "oidc-claims")
+    if claims_argv is not None:
+        return oidc_claims.main(claims_argv)
 
     parser = argparse.ArgumentParser(prog="jk-standards", description=__doc__)
     parser.add_argument("check", choices=[*CHECKS, "all", "list"])

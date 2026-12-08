@@ -4,7 +4,7 @@ class: gated
 
 # Configuration reference
 
-Status: current (2026-09-20)
+Status: current (2026-12-07)
 
 All project-specific surface lives in one file, `jk-standards.yaml`, at the
 consuming repo's root (override with `--config`). Every key is optional; an
@@ -316,6 +316,9 @@ jk-standards install-commands [vX.Y.Z|latest] [--dest DIR] [--force|--check]
                             # vendor workflow commands from the same lock file
                             # (default dest .claude/commands/jk, so a command
                             # arrives namespaced as /jk:<name>)
+jk-standards oidc-claims    # decode a GitHub Actions OIDC token (raw JWT
+                            # or token-endpoint JSON) from stdin and print
+                            # its claims only; exit 1 = no token issued
 ```
 
 `--update-baseline` and `--allow-regression` are check flags, not emit verbs:

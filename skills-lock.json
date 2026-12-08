@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "jkStandardsVersion": "0.19.0",
+  "skills": {
+    "architecture-definition": {
+      "source": "JimAKennedy/jk-standards",
+      "sourceType": "github",
+      "skillPath": "skills/architecture-definition/SKILL.md",
+      "computedHash": "22a815cc48528e69682a82d77466c6e2214200afbbf51b19e041953a0e2a7f92"
+    },
+    "branch-discipline": {
+      "source": "JimAKennedy/jk-standards",
+      "sourceType": "github",
+      "skillPath": "skills/branch-discipline/SKILL.md",
+      "computedHash": "e1ee5cab3879a98592bb6029648dca86b9da6916097a70fa9696159916140723"
+    },
+    "ci-hygiene": {
+      "source": "JimAKennedy/jk-standards",
+      "sourceType": "github",
+      "skillPath": "skills/ci-hygiene/SKILL.md",
+      "computedHash": "7a93024bbdde089b08111b0fe179688e5766b07eafc6c1082cff7ba4866732f8"
+    },
+    "determinism-testing": {
+      "source": "JimAKennedy/jk-standards",
+      "sourceType": "github",
+      "skillPath": "skills/determinism-testing/SKILL.md",
+      "computedHash": "b5e73133cbcff2229c4bb9f0d8c415e904c1658ea71a2023a8e783c73f010927"
+    },
+    "doc-anti-drift": {
+      "source": "JimAKennedy/jk-standards",
+      "sourceType": "github",
+      "skillPath": "skills/doc-anti-drift/SKILL.md",
+      "computedHash": "f2e688a5d3aaa6ce2d7c6fc6e1e4a7eb6613f5245ddbf3882c444a4f2c681a46"
+    },
+    "escape-hatch-discipline": {
+      "source": "JimAKennedy/jk-standards",
+      "sourceType": "github",
+      "skillPath": "skills/escape-hatch-discipline/SKILL.md",
+      "computedHash": "6412933a0d29577c4d1519eeaf1a01a285fb1f6012460f484da250bc93f1e6dd"
+    },
+    "realtime-audio-safety": {
+      "source": "JimAKennedy/jk-standards",
+      "sourceType": "github",
+      "skillPath": "skills/realtime-audio-safety/SKILL.md",
+      "computedHash": "deabd2b9d4c1466a515cf4d2080c6104e10f393f8201d72de3306243a046076a"
+    },
+    "research-provenance": {
+      "source": "JimAKennedy/jk-standards",
+      "sourceType": "github",
+      "skillPath": "skills/research-provenance/SKILL.md",
+      "computedHash": "28c9db91a53b67e77aa5272d39df988e08a7d0532a44e721d18dbfcfc845ea90"
+    },
+    "sanitizer-ci-setup": {
+      "source": "JimAKennedy/jk-standards",
+      "sourceType": "github",
+      "skillPath": "skills/sanitizer-ci-setup/SKILL.md",
+      "computedHash": "11e6342461772c27998956bae598893259eb804b57dffb7f438b73ce742d0177"
+    },
+    "sdlc-retro": {
+      "source": "JimAKennedy/jk-standards",
+      "sourceType": "github",
+      "skillPath": "skills/sdlc-retro/SKILL.md",
+      "computedHash": "7fa9e3d45d24ec15445c1ddfc3d9cf7e69057dff01d2fd9757bebe1d810ebca9"
+    },
+    "versioned-state-serialization": {
+      "source": "JimAKennedy/jk-standards",
+      "sourceType": "github",
+      "skillPath": "skills/versioned-state-serialization/SKILL.md",
+      "computedHash": "18d43ef3393f9062be700907926a148f49c2a704958330294f0842d6b90db959"
+    }
+  }
+}

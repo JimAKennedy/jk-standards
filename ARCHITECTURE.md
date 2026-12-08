@@ -22,7 +22,9 @@ The toolkit is a pure-Python package under `src/jk_standards/` plus an Astro
 site under `site/`. The parts a reader reasons about in isolation:
 
 - **CLI** (`src/jk_standards/cli.py`) — parses argv, loads config, and
-  dispatches to a check, an emitter, or the skills installer.
+  dispatches to a check, an emitter, the skills installer, or the
+  `oidc-claims` decoder (`src/jk_standards/oidc_claims.py`), which prints a
+  GitHub OIDC token's claims and never the token.
 - **Check registry** (`src/jk_standards/checks/`) — each module exposes
   `run(root, cfg) -> int` returning a violation count; `CHECKS` and
   `STATIC_CHECKS` in `checks/__init__.py` are the registry the CLI and emitters

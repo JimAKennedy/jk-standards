@@ -45,3 +45,26 @@ diagnostic), per `/jk:auto`.
   six), and the new workflow makes seven. — **Why:** the slice has to edit
   that sentence anyway to describe its own deliverable, and leaving a count
   it knows is wrong would be dishonest.
+
+## 2026-12-07 — executing M001/S01, Task 1
+
+- **Judgment call:** `oidc_claims.py` carries no SPDX/copyright header,
+  although the plan said "the header used by other modules". — **Why:**
+  only `skills_install.py` has one, because it is adapted from nfr-review.
+  Every other module starts directly with its docstring, so the plan's
+  premise was wrong and matching the majority convention is obviously
+  right.
+- **Judgment call:** refreshed the `Status:` anchors in
+  `docs/configuration.md` and `reference/configuration.mdx` to 2026-12-07.
+  — **Why:** `status-prose` requires it for a substantive edit to a gated
+  doc.
+- **Judgment call:** the plan commit regenerated
+  `site/src/generated/doc-coverage.json`. — **Why:** the plan's prose
+  ("Row coverage") flips the doc-coverage mention signal for
+  `checks/ledger.py`'s `Row` class, because plan docs sit under a doc
+  root. This is benign, and folded into the plan commit before it was
+  pushed.
+- **Correction:** the ledger, this file and the plan were first dated
+  2026-12-08, taken from GitHub's UTC secret timestamps. The local date is
+  2026-12-07. They were corrected in a dedicated commit, with the UTC
+  timestamps kept and labelled where they record the secret updates.

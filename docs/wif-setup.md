@@ -85,7 +85,7 @@ a condition as a security boundary.
 | `condition` (CEL over `claims`) | see below |
 | target | the service account above |
 | workspace | the single evals workspace (`wrkspc_…`), not all workspaces |
-| `oauth_scope` | `workspace:inference`, which covers the Messages API and nothing administrative |
+| `oauth_scope` | `workspace:developer`. The Console offers only developer and admin, and developer is the narrower one (see §6 for `workspace:inference`) |
 | `token_lifetime_seconds` | `3600`, the default; it covers the evals suite, which runs for about 26 minutes |
 
 ```cel
@@ -98,6 +98,12 @@ the weekly schedule and manual dispatch. The second admits pull requests
 only when the maintainer opened them. Never widen `sub` with a trailing
 wildcard such as `…jk-standards@1312343820:*`: Anthropic warns that this also
 matches `pull_request` runs from forks.
+
+The wizard pre-fills values from Anthropic's push-to-`main` example. Check
+the static claims list before saving. Every matcher must match, so a
+pre-filled `event_name: push` claim silently restricts the rule to push runs,
+and every pull request, scheduled run and manual dispatch fails to
+authenticate. The rule should carry exactly the two ID claims above.
 
 ## 4. Store the IDs as repository variables
 
@@ -128,7 +134,11 @@ for example:
 ## 6. Managing rules later
 
 The first rule with `org:admin` scope must be created in the Console. Later
-issuers and `workspace:inference` rules can be managed through the Admin API
-(`/v1/organizations/federation_issuers`, `/v1/organizations/federation_rules`,
-`/v1/organizations/service_accounts`) with an OAuth token, so no Admin API
-key is needed. Archiving a rule is a soft delete.
+issuers and `workspace:inference` rules can be managed through the Admin API.
+`workspace:inference` covers only the Messages, Models and OpenAI-compatible
+endpoints, and is
+not offered in the Console wizard (observed 2026-12-07), so the API is how to narrow a rule below
+`workspace:developer`. Its endpoints are
+`/v1/organizations/federation_issuers`, `/v1/organizations/federation_rules`
+and `/v1/organizations/service_accounts`, called with an OAuth token, so no
+Admin API key is needed. Archiving a rule is a soft delete.

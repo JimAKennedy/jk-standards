@@ -66,3 +66,34 @@ skill-evals), per `/jk:auto`.
   variable names. — **Why:** S02 can then map `vars.X` to `env.X` one to
   one. Whether Dependabot-triggered runs can read repository variables is
   checked against S01's Dependabot evidence, not assumed.
+
+## 2026-12-07 — Console setup performed by the user (input to Task 4)
+
+Recorded now so it survives until Task 4 runs on the post-Monday re-run.
+These are identifiers, not credentials.
+
+- **Repository variables** (`gh variable list`, set 2026-12-08 UTC):
+  `ANTHROPIC_FEDERATION_RULE_ID` = `fdrl_01WJieSj5S49QzVSFdKeqGWD`,
+  `ANTHROPIC_ORGANIZATION_ID` = `1f8d9480-671d-4b99-a8d7-6e69c33151bd`,
+  `ANTHROPIC_SERVICE_ACCOUNT_ID` = `svac_016vF2C475thGP2rawuRcktv`.
+- **Rule as created, confirmed by the user:**
+  - no subject prefix;
+  - static claims `repository_id` `1312343820` and `repository_owner_id`
+    `3583121`;
+  - the approved CEL condition, verbatim;
+  - bound to the Default workspace only, which the user confirms is the
+    evals workspace;
+  - token lifetime 3600;
+  - target: the developer-role service account;
+  - the existing GitHub issuer, with a 1-hour maximum.
+- **Deviation, accepted:** the scope is `workspace:developer`, not the
+  planned `workspace:inference`. — **Why:** the Console wizard offered only
+  developer or admin, and developer is the narrower one.
+  `workspace:inference` is reachable only through the Admin API with an
+  OAuth token. Narrowing to it is a possible later tightening, outside this
+  slice. The runbook is corrected to match.
+- **Correction made during setup:** the wizard pre-filled a static claim,
+  `event_name` = `push`. Because every matcher must match, it would have
+  confined the rule to push runs and blocked PRs, the schedule and
+  dispatch. The user removed it on 2026-12-07. The runbook now warns about
+  the pre-fill.

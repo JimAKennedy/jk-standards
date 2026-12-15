@@ -93,9 +93,9 @@ Every branch commit carries a `Slice:` line. None is untraced:
 - **The slice was widened once (the release path).** `release.yml` evaluated
   skills with the stored key on tag pushes, and the S01 rule did not admit
   tags. Neither assess nor planning anticipated this. `release.yml` joined
-  R1, and the user is adding a release-tag clause to the rule. **That
-  clause is not yet confirmed.** Until it is, the next `v*.*.*` tag's eval
-  job fails to authenticate.
+  R1, and the user added a release-tag clause to the rule, confirmed on
+  2026-12-15 (full condition in `evidence/M002-S02.md`). It is not yet
+  exercised: the next `v*.*.*` tag push is its first live use.
 - **D6 changed a DoD box mid-run.** The key-free scheduled-path run cannot
   exist before merge. `/jk:close` now dispatches `skill-evals-federated.yml`
   on `main` and records it. Read it as a promise the close must keep.
@@ -376,3 +376,10 @@ These are identifiers, not credentials.
   clause was added to the rule's condition.
 - **Pending user action:** deactivate the hand-set key from the
   2026-12-07 UTC rotation in the Claude Console.
+
+## 2026-12-15 — release-tag clause confirmed
+
+- **Resolved pending action:** the user confirmed that the tag clause is in
+  the rule's condition. The full text is recorded in
+  `evidence/M002-S02.md` and matches `docs/wif-setup.md`. Its first live
+  use is the next release.

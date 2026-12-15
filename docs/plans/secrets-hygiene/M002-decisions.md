@@ -254,3 +254,10 @@ These are identifiers, not credentials.
   clause was added to the rule's condition.
 - **Pending user action:** deactivate the hand-set key from the
   2026-12-07 UTC rotation in the Claude Console.
+
+## 2026-12-15 — release-tag clause confirmed
+
+- **Resolved pending action:** the user confirmed that the tag clause is in
+  the rule's condition. The full text is recorded in
+  `evidence/M002-S02.md` and matches `docs/wif-setup.md`. Its first live
+  use is the next release.

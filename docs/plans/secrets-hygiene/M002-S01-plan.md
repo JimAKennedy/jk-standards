@@ -13,7 +13,7 @@ Status: current (2026-12-07)
 ## Task status
 
 - [x] Task 1 — Console-setup runbook (R6)
-- [ ] Task 2 — record the observed claims for all four event types (R3, first half)
+- [x] Task 2 — record the observed claims for all four event types (R3, first half)
 - [ ] Task 3 — resolve D1 and the Dependabot question in the ledger
 - [ ] Task 4 — Console setup performed, IDs stored as repository variables (R3, second half)
 

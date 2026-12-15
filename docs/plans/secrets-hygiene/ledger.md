@@ -4,7 +4,7 @@ class: gated
 
 # Secrets Hygiene Ledger
 
-Status: current (2026-12-07)
+Status: current (2026-12-14)
 
 **Source:** VISION-secrets-hygiene.md (repo root, 2026-12-07), refined at
 assess time on 2026-12-07 with the decisions and additions recorded under
@@ -410,6 +410,25 @@ whole programme ships in a release that consumers can pin.
   cannot distinguish a same-repo PR from a fork PR in a rule, the policy
   becomes (a), `main` and the schedule only, and the reason is recorded
   here.
+  **Resolved (2026-12-14): stays (b).** M002/S01's observed claims
+  (`evidence/M002-S01.md`) show that every PR shares one `sub`, but
+  `actor_id` separates the maintainer's PRs (`3583121`) from everyone
+  else's. The rule's CEL condition admits `pull_request` only for that
+  `actor_id`, so the fallback is not needed.
+- **D5 — Dependabot PRs skip the evals (2026-12-14):** Dependabot PR runs
+  *can* obtain an OIDC token (`actor_id` `49699333`, runs 49218218041 and
+  49218281453). The rule deliberately does not admit them, and the eval job
+  skips them with a visible notice (R5, M002/S02). **Rationale:** a
+  Dependabot PR is new third-party code executing in CI. Admitting it would
+  let a compromised dependency release use an Anthropic credential, and the
+  rule's `workspace:developer` scope, the narrowest the Console offers, is
+  broader than inference. **Cost, accepted:** a dependency bump, such as
+  the eval harness's own `deepeval`, is not eval-gated on its PR. It is
+  gated after merge by the push-to-`main` run and the weekly schedule. To
+  gate one before merge, the maintainer pushes the bump to a branch of
+  their own, where the PR's `actor_id` is admitted. Until M002/S03 empties
+  the Dependabot secret store, Dependabot PRs still run the evals on the
+  stored key.
 - **D2 — Manifest location:** `~/.config/jk-standards/secrets.yaml`,
   overridable by flag or environment variable. The operator's cross-repo
   inventory stays out of this public repo, and the schema and an example

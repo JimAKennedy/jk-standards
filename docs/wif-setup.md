@@ -4,7 +4,7 @@ class: gated
 
 # Workload Identity Federation setup for GitHub Actions
 
-Status: current (2026-12-07)
+Status: current (2026-12-14)
 
 This runbook sets up Anthropic Workload Identity Federation (WIF) so a
 repository's GitHub Actions jobs call the Anthropic API with their own OIDC
@@ -95,7 +95,12 @@ claims.sub == "repo:JimAKennedy@3583121/jk-standards@1312343820:ref:refs/heads/m
 
 The first clause admits every run whose workflow comes from `main`: pushes,
 the weekly schedule and manual dispatch. The second admits pull requests
-only when the maintainer opened them. Never widen `sub` with a trailing
+only when the maintainer opened them. Dependabot PRs *can* obtain a token. Their
+`sub` is the same `…:pull_request` value and their `actor_id` is
+`49699333`, so this rule excludes them on purpose: a dependency bump is
+third-party code, and it should not hold an Anthropic credential before a
+human merges it. Admitting them would take one more clause on that
+`actor_id`; make it a deliberate decision. Never widen `sub` with a trailing
 wildcard such as `…jk-standards@1312343820:*`: Anthropic warns that this also
 matches `pull_request` runs from forks.
 

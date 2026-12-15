@@ -4,7 +4,7 @@ class: plan
 
 # M002 decisions
 
-Status: current (2026-12-07)
+Status: current (2026-12-14)
 
 Append-only record of every question, answer, and choice made on the user's
 behalf while planning and executing M002 (secrets-hygiene: federated
@@ -97,3 +97,21 @@ These are identifiers, not credentials.
   confined the rule to push runs and blocked PRs, the schedule and
   dispatch. The user removed it on 2026-12-07. The runbook now warns about
   the pre-fill.
+
+## 2026-12-14 — executing M002/S01, Task 3
+
+- **Q:** Dependabot PR runs can obtain an OIDC token (`actor_id`
+  `49699333`). Should the rule admit them so their PRs run the evals, or
+  should they skip with a visible notice (R5)? — **A:** skip with a
+  visible notice, as recommended, and record the rationale.
+- **Decision:** D1 stays (b). It is resolved in the ledger, and D5
+  (Dependabot skips) is added there with its rationale and accepted cost.
+  — **Why:** `actor_id` is a claim the rule can match that separates the
+  maintainer's PRs from all others. Dependabot's PR is third-party code
+  that should not hold a credential before a human merges it.
+- **Consequence for S02:** the eval job's skip condition must cover
+  Dependabot (`github.actor == 'dependabot[bot]'`) as well as forks, each
+  with its own notice. `ci-complete` must accept exactly those skips.
+- **Judgment call:** the runbook explains the Dependabot exclusion beside
+  the rule. — **Why:** an operator adapting the rule needs to know the
+  exclusion is deliberate, not an oversight to "fix".

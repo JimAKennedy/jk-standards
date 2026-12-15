@@ -204,3 +204,15 @@ These are identifiers, not credentials.
   scheduled callers. The weekly drift watch runs under WIF from S02.
 - **Pending user action:** the tag clause in the Console. It is recorded in
   S02's evidence once confirmed, and before any release relies on it.
+
+## 2026-12-15 — executing M002/S02, Task 3
+
+- **Judgment call:** the Dependabot skip keys on the PR's author
+  (`github.event.pull_request.user.login == 'dependabot[bot]'`), not
+  `github.actor`. — **Why:** the author is stable across a maintainer's
+  re-run, so a re-run cannot flip the decision. The rule rejects
+  Dependabot's run identity either way, so the visible skip is the honest
+  outcome.
+- **Judgment call:** the eval-path pattern matches both
+  `skill-evals.yml` and `skill-evals-federated.yml`. — **Why:** a change to
+  either workflow changes what the gate runs.

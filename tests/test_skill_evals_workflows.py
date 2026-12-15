@@ -97,3 +97,75 @@ def test_drift_schedule_lives_on_the_sibling_only():
     assert fed["schedule"] == [{"cron": "17 6 * * 1"}]
     assert "workflow_dispatch" in fed
     assert set(key) == {"workflow_call"}
+
+
+# --- callers: ci.yml and release.yml (M002/S02, R1/R4/R5) -------------------
+
+CI = REPO_ROOT / ".github" / "workflows" / "ci.yml"
+RELEASE = REPO_ROOT / ".github" / "workflows" / "release.yml"
+FED_INPUTS = {
+    "federation-rule-id": "${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}",
+    "organization-id": "${{ vars.ANTHROPIC_ORGANIZATION_ID }}",
+    "service-account-id": "${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}",
+}
+
+
+def test_ci_calls_the_federated_sibling_without_secrets():
+    job = _load(CI)["jobs"]["skill-evals"]
+    assert job["uses"] == "./.github/workflows/skill-evals-federated.yml"
+    assert job["with"] == FED_INPUTS
+    assert "secrets" not in job
+
+
+def test_release_calls_the_federated_sibling_with_id_token():
+    job = _load(RELEASE)["jobs"]["skill-evals"]
+    assert job["uses"] == "./.github/workflows/skill-evals-federated.yml"
+    assert job["with"] == FED_INPUTS
+    assert "secrets" not in job
+    assert job["permissions"] == {"contents": "read", "id-token": "write", "issues": "write"}
+
+
+def _eval_paths_run() -> str:
+    steps = _load(CI)["jobs"]["eval-paths"]["steps"]
+    return "\n".join(s.get("run", "") for s in steps)
+
+
+def test_eval_paths_decides_admission_with_visible_notices():
+    job = _load(CI)["jobs"]["eval-paths"]
+    assert job["outputs"]["admitted"] == "${{ steps.admit.outputs.admitted }}"
+    admit = next(s for s in job["steps"] if s.get("id") == "admit")
+    env = admit["env"]
+    assert env["HEAD_REPO"] == "${{ github.event.pull_request.head.repo.full_name }}"
+    assert env["PR_AUTHOR"] == "${{ github.event.pull_request.user.login }}"
+    run = admit["run"]
+    assert run.count("::notice::") == 2  # one per skip reason: fork, Dependabot
+    assert "D5" in run  # the Dependabot notice names its recorded decision
+    assert "dependabot[bot]" in run
+    assert "admitted=true" in run and "admitted=false" in run
+
+
+def test_eval_paths_watches_both_eval_workflows():
+    import re
+
+    pattern = re.search(r"grep -qE '([^']+)'", _eval_paths_run()).group(1)
+    for path in (
+        ".github/workflows/skill-evals.yml",
+        ".github/workflows/skill-evals-federated.yml",
+        "evals/harness/credentials.py",
+    ):
+        assert re.search(pattern, path), path
+    assert not re.search(pattern, ".github/workflows/ci.yml")
+
+
+def test_skill_evals_runs_only_when_relevant_and_admitted():
+    cond = _load(CI)["jobs"]["skill-evals"]["if"]
+    assert "needs.eval-paths.outputs.relevant == 'true'" in cond
+    assert "needs.eval-paths.outputs.admitted == 'true'" in cond
+
+
+def test_ci_complete_accepts_exactly_the_two_skip_reasons():
+    gate = _load(CI)["jobs"]["ci-complete"]
+    script = "\n".join(s.get("run", "") for s in gate["steps"])
+    assert '"${{ needs.eval-paths.result }}" == "success"' in script
+    assert "needs.eval-paths.outputs.relevant" in script
+    assert "needs.eval-paths.outputs.admitted" in script

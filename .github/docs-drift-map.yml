@@ -79,8 +79,9 @@ mappings:
 
   - sources:
       - ".github/workflows/oidc-claims.yml"
+      - ".github/workflows/skill-evals-federated.yml"
     doc: "docs/wif-setup.md"
-    reason: "wif-setup.md tells an org admin to write the federation rule against claims observed with oidc-claims.yml, and cites that workflow's audience input and its output. A change to the workflow's inputs or output without a runbook update leaves the runbook's first step describing a diagnostic that no longer behaves that way."
+    reason: "wif-setup.md tells an org admin to write the federation rule against claims observed with oidc-claims.yml, and cites that workflow's audience input and its output. It also names skill-evals-federated.yml's inputs and the repository variables they fall back to. A change to either workflow's inputs or output without a runbook update leaves the runbook describing workflows that no longer behave that way."
 
 # Cannot-drift registry: docs explicitly declared un-driftable. Each entry
 # names a `doc` that deliberately has no `mappings` rule and records the

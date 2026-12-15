@@ -4,7 +4,7 @@ class: gated
 
 # Workload Identity Federation setup for GitHub Actions
 
-Status: current (2026-12-14)
+Status: current (2026-12-15)
 
 This runbook sets up Anthropic Workload Identity Federation (WIF) so a
 repository's GitHub Actions jobs call the Anthropic API with their own OIDC
@@ -90,12 +90,15 @@ a condition as a security boundary.
 
 ```cel
 claims.sub == "repo:JimAKennedy@3583121/jk-standards@1312343820:ref:refs/heads/main"
+  || claims.sub.startsWith("repo:JimAKennedy@3583121/jk-standards@1312343820:ref:refs/tags/v")
   || (claims.event_name == "pull_request" && claims.actor_id == "3583121")
 ```
 
 The first clause admits every run whose workflow comes from `main`: pushes,
-the weekly schedule and manual dispatch. The second admits pull requests
-only when the maintainer opened them. Dependabot PRs *can* obtain a token. Their
+the weekly schedule and manual dispatch. The second admits release-tag
+pushes (`v…`), which `release.yml` evaluates before publishing; only someone
+with push access can push a tag. The third admits pull requests only when
+the maintainer opened them. Dependabot PRs *can* obtain a token. Their
 `sub` is the same `…:pull_request` value and their `actor_id` is
 `49699333`, so this rule excludes them on purpose: a dependency bump is
 third-party code, and it should not hold an Anthropic credential before a
@@ -123,6 +126,11 @@ gh variable set ANTHROPIC_ORGANIZATION_ID   --body <organization UUID>
 gh variable set ANTHROPIC_SERVICE_ACCOUNT_ID --body svac_…
 gh variable list
 ```
+
+The `skill-evals-federated.yml` reusable workflow reads these variables when
+its `federation-rule-id`, `organization-id` and `service-account-id` inputs
+are empty, so a caller in the same repository can pass nothing. Its caller
+must grant `id-token: write`.
 
 ## 5. Verify
 

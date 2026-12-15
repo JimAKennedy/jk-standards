@@ -4,7 +4,7 @@ class: plan
 
 # M002 decisions
 
-Status: current (2026-12-14)
+Status: current (2026-12-15)
 
 Append-only record of every question, answer, and choice made on the user's
 behalf while planning and executing M002 (secrets-hygiene: federated
@@ -181,3 +181,26 @@ These are identifiers, not credentials.
   `skill-evals.yml` stays key-only and byte-for-byte unchanged. The box is
   satisfied by the pair, and its wording is kept rather than rewritten
   mid-run.
+
+## 2026-12-15 — halt in M002/S02, Task 2: the release path (unanticipated)
+
+- **Finding:** `release.yml` calls `skill-evals.yml` with
+  `secrets: inherit` on every `v*.*.*` tag push, and a tag push's `sub`
+  (`…:ref:refs/tags/v…`) is not admitted by the S01 rule. Neither assess
+  nor S02 planning saw it, so once S03 removes the key, releases would
+  fail.
+- **Q:** how should releases authenticate once the key is gone? — **A:**
+  admit release tags. The user adds
+  `|| claims.sub.startsWith("repo:JimAKennedy@3583121/jk-standards@1312343820:ref:refs/tags/v")`
+  to the rule's condition in the Console. S02 Task 3 switches `release.yml`
+  to the federated sibling. This widens the slice and is recorded as an
+  assess gap: `release.yml` is added to R1's "Lands in".
+- **Finding:** `skill-evals.yml`'s own weekly schedule would run beside the
+  sibling's (two paid drift runs) and turn red weekly once S03 removes the
+  key.
+- **Q:** move the schedule to the sibling? — **A:** yes. `skill-evals.yml`
+  loses `schedule` and `workflow_dispatch`, which fire only in this repo, so
+  consumers are unaffected. Its `notify` job stays, for consumers'
+  scheduled callers. The weekly drift watch runs under WIF from S02.
+- **Pending user action:** the tag clause in the Console. It is recorded in
+  S02's evidence once confirmed, and before any release relies on it.

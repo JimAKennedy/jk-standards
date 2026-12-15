@@ -4,7 +4,7 @@ class: gated
 
 # Secrets Hygiene Ledger
 
-Status: current (2026-12-14)
+Status: current (2026-12-15)
 
 **Source:** VISION-secrets-hygiene.md (repo root, 2026-12-07), refined at
 assess time on 2026-12-07 with the decisions and additions recorded under
@@ -114,7 +114,7 @@ a fork PR can never obtain a token, and consumers passing a key to
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| R1 | WIF as an added credential mode in the reusable workflow: federation IDs as inputs, OIDC token fetched with audience `https://api.anthropic.com`, guard becomes "require a credential". Partly satisfied at assess: the caller-ceiling half is already enforced for local callers by the `workflow-permissions` check, and `ci.yml` already grants `id-token: write`; consumer docs for remote callers remain | `.github/workflows/skill-evals.yml` | `live` WIF-mode PR run; `workflow-permissions` green | `open` |
+| R1 | WIF as an added credential mode in the reusable workflow: federation IDs as inputs, OIDC token fetched with audience `https://api.anthropic.com`, guard becomes "require a credential". Partly satisfied at assess: the caller-ceiling half is already enforced for local callers by the `workflow-permissions` check, and `ci.yml` already grants `id-token: write`; consumer docs for remote callers remain | `.github/workflows/skill-evals.yml`, `.github/workflows/skill-evals-federated.yml`, `.github/workflows/release.yml` (assess gap, added 2026-12-15: the release path also called the key workflow; see `M002-decisions.md`) | `live` WIF-mode PR run; `workflow-permissions` green | `open` |
 | R2 | Eval harness detects either credential; the workspace header is sent on the key path only | `evals/test_skills_eval.py`, `evals/test_skill_selection.py` | pytest cases for credential detection and header selection | `open` |
 | R4 | PR and fork policy per D1: in-workflow skip when the head repo is not this repo, plus claim restrictions as defence in depth | `.github/workflows/skill-evals.yml`, `.github/workflows/ci.yml` | `ci-complete` skip-guard logic; fork-skip condition recorded in evidence | `open` |
 | R5 | Dependabot behaviour: WIF if M002/S01 shows a token is obtainable and safely admissible, otherwise a visible skip naming the re-run-from-a-branch recovery | `.github/workflows/skill-evals.yml`, `.github/workflows/ci.yml` | the decision and its run ID recorded in `evidence/M002-S02.md` | `open` |

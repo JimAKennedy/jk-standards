@@ -115,3 +115,44 @@ These are identifiers, not credentials.
 - **Judgment call:** the runbook explains the Dependabot exclusion beside
   the rule. — **Why:** an operator adapting the rule needs to know the
   exclusion is deliberate, not an oversight to "fix".
+
+## 2026-12-14 — planning M002/S02
+
+- **Decision:** S02 is classified **architectural**. Its design was
+  presented in chat and approved through the questions below. — **Why:** it
+  changes the reusable-workflow surface, the eval harness's credential
+  handling, and the `ci-complete` contract.
+- **Finding:** the installed SDK (`anthropic` 1.6.0) offers
+  `Anthropic(credentials=WorkloadIdentityCredentials(identity_token_provider=…))`.
+  It calls the provider on every token exchange and caches the access
+  token. A provider that fetches a fresh GitHub token on each call
+  therefore settles the deferred jti single-use question. Its docstring
+  also says the `anthropic-workspace-id` header "is not supported for
+  federation tokens".
+- **Q:** WIF needs `id-token: write`, and GitHub refuses to start a called
+  workflow whose job asks for more than its caller grants. How should WIF
+  be offered without breaking key-only consumers? — **A:** a sibling
+  workflow. `skill-evals.yml` stays key-only and unchanged, and a new
+  `skill-evals-federated.yml` carries WIF, with a test keeping the shared
+  job steps in sync. jk-standards' `ci.yml` switches to the sibling.
+- **Q:** the live same-repo PR run in WIF mode: a throwaway probe PR, or
+  defer to the ship PR? — **A:** a throwaway probe PR. Push the branch
+  head to `probe/m002-wif` and open a PR marked as a probe, record its run
+  ID, then close it unmerged and delete the branch.
+- **Q:** verify the workspace header under WIF live, or accept the SDK's
+  documentation plus a test? — **A:** accept the SDK's documentation plus a
+  unit test proving the WIF path never sends the header.
+- **Decision:** the federation IDs are optional `workflow_call` inputs of
+  the sibling, falling back to `vars.*` on scheduled and manual runs. The
+  sibling never passes `ANTHROPIC_API_KEY`, because the SDK prefers a key
+  over federation and would silently shadow WIF. — **Why:** it makes WIF
+  provable in S02 while the stored key still exists.
+- **Decision:** the GitHub token fetch in the harness uses the standard
+  library (`urllib.request`), not a new dependency, and the `anthropic`
+  floor rises from `>=0.40` to `>=1.6`. — **Why:** 1.6.0 is the version
+  observed to carry `WorkloadIdentityCredentials`.
+- **Decision:** the fork and Dependabot skips are computed in `ci.yml`'s
+  `eval-paths` job, as an `admitted` output with one `::notice` per reason.
+  `ci-complete` accepts a skipped eval job only when `eval-paths` succeeded
+  and reported it irrelevant or not admitted. — **Why:** this extends the
+  existing guarded-skip pattern rather than inventing a second one.

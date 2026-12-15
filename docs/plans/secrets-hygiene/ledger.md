@@ -92,9 +92,10 @@ a fork PR can never obtain a token, and consumers passing a key to
 ### Slice M002/S02 — WIF credential mode
 
 **Depends:** M002/S01
+**Plan:** M002-S02-plan.md
 **Validation:** format, unit, discipline, emit-fresh, gate, live
 **Evidence:** evidence/M002-S02.md
-**Status:** open
+**Status:** in-progress
 
 **Definition of Done**
 

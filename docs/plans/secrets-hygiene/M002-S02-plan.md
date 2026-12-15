@@ -4,7 +4,7 @@ class: plan
 
 # M002/S02 plan — WIF credential mode
 
-Status: current (2026-12-14)
+Status: current (2026-12-15)
 
 **Slice:** M002/S02, in `docs/plans/secrets-hygiene/ledger.md`
 **Rows:** R1, R2, R4, R5, R8
@@ -16,21 +16,21 @@ Status: current (2026-12-14)
 - [x] Task 2 — the `skill-evals-federated.yml` sibling workflow (R1)
 - [x] Task 3 — `ci.yml`: switch to the sibling, fork and Dependabot skips (R4, R5)
 - [x] Task 4 — docs and changelog for both modes (R8)
-- [ ] Task 5 — live probe PR in WIF mode; slice done
+- [x] Task 5 — live probe PR in WIF mode; slice done
 
 ## Definition of Done
 
-- [ ] `skill-evals.yml` runs in WIF mode when given the federation inputs
+- [x] `skill-evals.yml` runs in WIF mode when given the federation inputs
       and in key mode otherwise. A key-only caller's behaviour is unchanged.
-- [ ] The eval harness treats either credential as present, and whether
+- [x] The eval harness treats either credential as present, and whether
       the workspace header is harmless or rejected under WIF is verified and
       recorded
-- [ ] Fork PRs skip the eval job with a visible notice, and `ci-complete`
+- [x] Fork PRs skip the eval job with a visible notice, and `ci-complete`
       accepts exactly that skip
-- [ ] Dependabot PRs behave as M002/S01's evidence decided
-- [ ] A same-repo PR run is green in WIF mode, and its log names the
+- [x] Dependabot PRs behave as M002/S01's evidence decided
+- [x] A same-repo PR run is green in WIF mode, and its log names the
       credential mode (run ID recorded)
-- [ ] `docs/skill-evals.md` and the CHANGELOG cover both modes and the
+- [x] `docs/skill-evals.md` and the CHANGELOG cover both modes and the
       caller's `id-token: write` requirement
 
 The first box is met by the approved sibling design: WIF mode is the

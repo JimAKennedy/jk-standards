@@ -14,7 +14,7 @@ Status: current (2026-12-15)
 
 - [x] Task 1 — empty both secret stores
 - [ ] Task 2 — a key-free PR run, through a second probe PR
-- [ ] Task 3 — the old key deactivated in the Console (user)
+- [x] Task 3 — the old key deactivated in the Console (user)
 - [ ] Task 4 — verify the wiring; close the slice
 
 ## Definition of Done

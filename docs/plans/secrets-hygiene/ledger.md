@@ -64,21 +64,21 @@ a fork PR can never obtain a token, and consumers passing a key to
 **Plan:** M002-S01-plan.md
 **Validation:** live, discipline
 **Evidence:** evidence/M002-S01.md
-**Status:** in-progress
+**Status:** done
 
 **Definition of Done**
 
-- [ ] The evidence file records decoded claims from real runs of the M001
+- [x] The evidence file records decoded claims from real runs of the M001
       diagnostic for a push to `main`, a scheduled run, a same-repo PR and a
       Dependabot PR (run IDs named). It also records whether the Dependabot
       run could obtain a token at all.
-- [ ] D1 is resolved in this ledger. It stays (b) if a claim (`actor` or
+- [x] D1 is resolved in this ledger. It stays (b) if a claim (`actor` or
       another) distinguishes a same-repo PR from a fork PR in a way a rule
       can match, otherwise it falls back to (a), with the reason written
       under "Decisions adopted at assess".
-- [ ] A Console-setup runbook exists under `docs/` and passes the
+- [x] A Console-setup runbook exists under `docs/` and passes the
       discipline checks
-- [ ] The service account, GitHub issuer and federation rule or rules
+- [x] The service account, GitHub issuer and federation rule or rules
       exist, written against the observed claims and restricted by
       repository ID and owner, with a token lifetime of at least 3600
       seconds. The resulting IDs are stored as repository variables (shown
@@ -86,8 +86,8 @@ a fork PR can never obtain a token, and consumers passing a key to
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| R3 | Capture the real `sub` and claims per event type, then write the rule against observed claims (repository ID + owner, ref/event constraint per D1, lifetime covering the ~26-minute suite) | `evidence/M002-S01.md`, Claude Console | claims and run IDs recorded in `evidence/M002-S01.md`; rule parameters recorded beside them | `open` |
-| R6 | Console-setup runbook: service account, GitHub issuer, rule(s), IDs recorded as repository variables; notes that later `workspace:inference` issuers and rules can be managed through the Admin API with an OAuth token | `docs/` | the runbook doc; `doc-taxonomy` and `status-prose` green over it | `open` |
+| R3 | Capture the real `sub` and claims per event type, then write the rule against observed claims (repository ID + owner, ref/event constraint per D1, lifetime covering the ~26-minute suite) | `evidence/M002-S01.md`, Claude Console | claims and run IDs recorded in `evidence/M002-S01.md`; rule parameters recorded beside them | `done` |
+| R6 | Console-setup runbook: service account, GitHub issuer, rule(s), IDs recorded as repository variables; notes that later `workspace:inference` issuers and rules can be managed through the Admin API with an OAuth token | `docs/` | the runbook doc; `doc-taxonomy` and `status-prose` green over it | `done` |
 
 ### Slice M002/S02 — WIF credential mode
 

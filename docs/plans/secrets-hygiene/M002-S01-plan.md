@@ -4,7 +4,7 @@ class: plan
 
 # M002/S01 plan — Observe the claims and set up federation
 
-Status: current (2026-12-07)
+Status: current (2026-12-14)
 
 **Slice:** M002/S01, in `docs/plans/secrets-hygiene/ledger.md`
 **Rows:** R3, R6
@@ -15,21 +15,21 @@ Status: current (2026-12-07)
 - [x] Task 1 — Console-setup runbook (R6)
 - [x] Task 2 — record the observed claims for all four event types (R3, first half)
 - [x] Task 3 — resolve D1 and the Dependabot question in the ledger
-- [ ] Task 4 — Console setup performed, IDs stored as repository variables (R3, second half)
+- [x] Task 4 — Console setup performed, IDs stored as repository variables (R3, second half)
 
 ## Definition of Done
 
-- [ ] The evidence file records decoded claims from real runs of the M001
+- [x] The evidence file records decoded claims from real runs of the M001
       diagnostic for a push to `main`, a scheduled run, a same-repo PR and a
       Dependabot PR (run IDs named). It also records whether the Dependabot
       run could obtain a token at all.
-- [ ] D1 is resolved in this ledger. It stays (b) if a claim (`actor` or
+- [x] D1 is resolved in this ledger. It stays (b) if a claim (`actor` or
       another) distinguishes a same-repo PR from a fork PR in a way a rule
       can match, otherwise it falls back to (a), with the reason written
       under "Decisions adopted at assess".
-- [ ] A Console-setup runbook exists under `docs/` and passes the
+- [x] A Console-setup runbook exists under `docs/` and passes the
       discipline checks
-- [ ] The service account, GitHub issuer and federation rule or rules
+- [x] The service account, GitHub issuer and federation rule or rules
       exist, written against the observed claims and restricted by
       repository ID and owner, with a token lifetime of at least 3600
       seconds. The resulting IDs are stored as repository variables (shown

@@ -98,10 +98,17 @@ def client_from_env(environ: Mapping[str, str] | None = None, fetch: Fetch | Non
     """Build the Anthropic client for whichever credential mode applies."""
     import os
 
-    import anthropic
-
     env = os.environ if environ is None else environ
     mode = credential_mode(env)
+    if mode is None:
+        raise RuntimeError(
+            "no Anthropic credential: set ANTHROPIC_API_KEY, or run in a GitHub Actions "
+            "job with id-token: write plus ANTHROPIC_FEDERATION_RULE_ID and "
+            "ANTHROPIC_ORGANIZATION_ID"
+        )
+
+    import anthropic  # the [eval] extra; imported only once a client is really needed
+
     if mode == "wif":
         from anthropic.lib.credentials import WorkloadIdentityCredentials
 
@@ -112,13 +119,7 @@ def client_from_env(environ: Mapping[str, str] | None = None, fetch: Fetch | Non
             service_account_id=env.get(_FED_SVAC) or None,
         )
         return anthropic.Anthropic(credentials=creds)
-    if mode == "key":
-        headers = {}
-        if env.get(_WORKSPACE):
-            headers["anthropic-workspace-id"] = env[_WORKSPACE]
-        return anthropic.Anthropic(api_key=env[_KEY], default_headers=headers or None)
-    raise RuntimeError(
-        "no Anthropic credential: set ANTHROPIC_API_KEY, or run in a GitHub Actions "
-        "job with id-token: write plus ANTHROPIC_FEDERATION_RULE_ID and "
-        "ANTHROPIC_ORGANIZATION_ID"
-    )
+    headers = {}  # key mode
+    if env.get(_WORKSPACE):
+        headers["anthropic-workspace-id"] = env[_WORKSPACE]
+    return anthropic.Anthropic(api_key=env[_KEY], default_headers=headers or None)

@@ -126,22 +126,22 @@ a fork PR can never obtain a token, and consumers passing a key to
 **Plan:** M002-S03-plan.md
 **Validation:** live, discipline
 **Evidence:** evidence/M002-S03.md
-**Status:** in-progress
+**Status:** done
 
 **Definition of Done**
 
-- [ ] `ci.yml` passes the federation inputs to `skill-evals.yml`
-- [ ] `ANTHROPIC_API_KEY` and `ANTHROPIC_WORKSPACE_ID` are deleted from both
+- [x] `ci.yml` passes the federation inputs to `skill-evals.yml`
+- [x] `ANTHROPIC_API_KEY` and `ANTHROPIC_WORKSPACE_ID` are deleted from both
       the Actions and the Dependabot stores, and a fresh PR run afterwards is
       still green (run ID recorded)
-- [ ] The key set by hand at the 2026-12-07 UTC rotation is deactivated in the Claude Console
-- [ ] The key-free scheduled-path run is handed to `/jk:close` (D6): after
+- [x] The key set by hand at the 2026-12-07 UTC rotation is deactivated in the Claude Console
+- [x] The key-free scheduled-path run is handed to `/jk:close` (D6): after
       merge, it dispatches `skill-evals-federated.yml` on `main` and records
       the run ID in this slice's evidence
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| R7 | Cut over and retire the stored key. The stores are emptied before merge on purpose: a green run with no key present is the proof. Other eval-path PRs fail between the deletion and the merge, a minutes-long window in a single-maintainer repo | `.github/workflows/ci.yml`, repo secret stores, Claude Console | `gh secret list` and `gh secret list --app dependabot` output plus the key-free run IDs in `evidence/M002-S03.md` | `open` |
+| R7 | Cut over and retire the stored key. The stores are emptied before merge on purpose: a green run with no key present is the proof. Other eval-path PRs fail between the deletion and the merge, a minutes-long window in a single-maintainer repo | `.github/workflows/ci.yml`, repo secret stores, Claude Console | `gh secret list` and `gh secret list --app dependabot` output plus the key-free run IDs in `evidence/M002-S03.md` | `done` |
 | I1 | §6 interim action: rotate the dead key by hand to unblock CI until federation lands | — | done outside the ledger on 2026-12-07 (GitHub secret timestamps 2026-12-07 UTC): both stores updated; run 47957934087 green (10 passed); PR #138 green and merged; issue #136 closed | `accepted` |
 | D3 | Deactivate old Anthropic keys automatically through the Admin API | — | declined at assess: it would need an Admin API key, a long-lived and highly privileged secret, which this programme exists to remove; `rotate` reminds the operator to deactivate in the Console instead | `accepted` |
 

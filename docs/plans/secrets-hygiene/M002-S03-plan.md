@@ -13,18 +13,18 @@ Status: current (2026-12-15)
 ## Task status
 
 - [x] Task 1 — empty both secret stores
-- [ ] Task 2 — a key-free PR run, through a second probe PR
+- [x] Task 2 — a key-free PR run, through a second probe PR
 - [x] Task 3 — the old key deactivated in the Console (user)
-- [ ] Task 4 — verify the wiring; close the slice
+- [x] Task 4 — verify the wiring; close the slice
 
 ## Definition of Done
 
-- [ ] `ci.yml` passes the federation inputs to `skill-evals.yml`
-- [ ] `ANTHROPIC_API_KEY` and `ANTHROPIC_WORKSPACE_ID` are deleted from both
+- [x] `ci.yml` passes the federation inputs to `skill-evals.yml`
+- [x] `ANTHROPIC_API_KEY` and `ANTHROPIC_WORKSPACE_ID` are deleted from both
       the Actions and the Dependabot stores, and a fresh PR run afterwards is
       still green (run ID recorded)
-- [ ] The key set by hand at the 2026-12-07 UTC rotation is deactivated in the Claude Console
-- [ ] The key-free scheduled-path run is handed to `/jk:close` (D6): after
+- [x] The key set by hand at the 2026-12-07 UTC rotation is deactivated in the Claude Console
+- [x] The key-free scheduled-path run is handed to `/jk:close` (D6): after
       merge, it dispatches `skill-evals-federated.yml` on `main` and records
       the run ID in this slice's evidence
 

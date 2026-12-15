@@ -236,3 +236,101 @@ def test_corpus_require_lift_false_needs_reason(tmp_path):
     cfg = hconfig.load_config(root)
     with pytest.raises(hcorpus.CorpusError):
         hcorpus.load_corpus(root, cfg)
+
+
+# --- credential selection (secrets-hygiene M002/S02, R2) -------------------
+
+from harness import credentials as hcreds  # noqa: E402
+
+WIF_ENV = {
+    "ANTHROPIC_FEDERATION_RULE_ID": "fdrl_test",
+    "ANTHROPIC_ORGANIZATION_ID": "00000000-0000-0000-0000-000000000000",
+    "ACTIONS_ID_TOKEN_REQUEST_URL": "https://example.invalid/token?x=1",
+    "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "request-bearer-not-a-real-token",
+}
+FAKE_JWT = "aaaa.bbbb.cccc"
+
+
+def test_credential_mode_precedence():
+    assert hcreds.credential_mode({}) is None
+    assert hcreds.credential_mode({"ANTHROPIC_API_KEY": "k"}) == "key"
+    assert hcreds.credential_mode(WIF_ENV) == "wif"
+    # federation wins when complete: the federated workflow never passes a key,
+    # but a local shell might hold both, and WIF must not be silently shadowed
+    assert hcreds.credential_mode({**WIF_ENV, "ANTHROPIC_API_KEY": "k"}) == "wif"
+    # incomplete federation config is not WIF
+    partial = {k: v for k, v in WIF_ENV.items() if k != "ACTIONS_ID_TOKEN_REQUEST_URL"}
+    assert hcreds.credential_mode(partial) is None
+    assert hcreds.credential_mode({**partial, "ANTHROPIC_API_KEY": "k"}) == "key"
+
+
+def test_identity_token_fetched_fresh_on_every_call():
+    calls = []
+
+    def fetch(url, headers):
+        calls.append((url, headers))
+        return json.dumps({"value": FAKE_JWT}).encode()
+
+    provider = hcreds.identity_token_provider(WIF_ENV, fetch=fetch)
+    assert provider() == FAKE_JWT
+    assert provider() == FAKE_JWT
+    assert len(calls) == 2  # one GitHub token per exchange: jti is single-use
+    url, headers = calls[0]
+    assert url == WIF_ENV["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=https://api.anthropic.com"
+    assert headers["Authorization"] == "Bearer " + WIF_ENV["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [b'{"message": "denied"}', b"not json", b'{"value": 7}'],
+    ids=["error-object", "not-json", "non-string-value"],
+)
+def test_identity_token_errors_never_echo_secrets(body):
+    provider = hcreds.identity_token_provider(WIF_ENV, fetch=lambda url, headers: body)
+    with pytest.raises(RuntimeError) as exc:
+        provider()
+    msg = str(exc.value)
+    assert WIF_ENV["ACTIONS_ID_TOKEN_REQUEST_TOKEN"] not in msg
+    if body == b"not json":
+        assert "not json" not in msg  # an unparseable body is never echoed
+
+
+def test_wif_client_sends_no_workspace_header(monkeypatch):
+    pytest.importorskip("anthropic", reason="anthropic ([eval] extra) not installed")
+    for k in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
+        monkeypatch.delenv(k, raising=False)
+    env = {
+        **WIF_ENV,
+        "ANTHROPIC_WORKSPACE_ID": "wrkspc_ignored",
+        "ANTHROPIC_SERVICE_ACCOUNT_ID": "svac_x",
+    }
+    client = hcreds.client_from_env(env, fetch=lambda url, headers: b"{}")
+    from anthropic.lib.credentials import WorkloadIdentityCredentials
+
+    assert isinstance(client.credentials, WorkloadIdentityCredentials)
+    assert "anthropic-workspace-id" not in client.default_headers
+    assert client.api_key is None
+
+
+def test_key_client_keeps_workspace_header():
+    pytest.importorskip("anthropic", reason="anthropic ([eval] extra) not installed")
+    env = {"ANTHROPIC_API_KEY": "sk-test-not-real", "ANTHROPIC_WORKSPACE_ID": "wrkspc_1"}
+    client = hcreds.client_from_env(env)
+    assert client.default_headers["anthropic-workspace-id"] == "wrkspc_1"
+    assert client.credentials is None
+    no_ws = hcreds.client_from_env({"ANTHROPIC_API_KEY": "sk-test-not-real"})
+    assert "anthropic-workspace-id" not in no_ws.default_headers
+
+
+def test_client_from_env_requires_a_credential():
+    with pytest.raises(RuntimeError, match="no Anthropic credential"):
+        hcreds.client_from_env({})
+
+
+def test_describe_mode_names_mode_without_values():
+    line = hcreds.describe_mode(WIF_ENV)
+    assert "credential mode: wif" in line
+    for value in WIF_ENV.values():
+        assert value not in line
+    assert "credential mode: key" in hcreds.describe_mode({"ANTHROPIC_API_KEY": "sk-x"})
+    assert "sk-x" not in hcreds.describe_mode({"ANTHROPIC_API_KEY": "sk-x"})

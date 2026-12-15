@@ -22,13 +22,15 @@ sys.path.insert(0, str(ROOT / "evals"))
 
 from harness import config as hconfig  # noqa: E402
 from harness import corpus as hcorpus  # noqa: E402
+from harness import credentials as hcreds  # noqa: E402
 from harness import judge as hjudge  # noqa: E402
 from harness import results as hresults  # noqa: E402
 from harness import runner as hrunner  # noqa: E402
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("ANTHROPIC_API_KEY"),
-    reason="ANTHROPIC_API_KEY not set — run via `make eval` with .env present",
+    hcreds.credential_mode(os.environ) is None,
+    reason="no Anthropic credential (ANTHROPIC_API_KEY, or WIF in a GitHub Actions "
+    "job with id-token: write) — run via `make eval` with .env present",
 )
 
 CFG = hconfig.load_config(ROOT)
@@ -37,19 +39,8 @@ _RESULTS: list[dict] = []
 
 
 def _client():
-    """Anthropic client; honors ANTHROPIC_WORKSPACE_ID for org-level keys.
-
-    A key not scoped to a workspace is rejected by the API unless the
-    request names one — consumers with org keys set the env var instead
-    of minting a new key.
-    """
-    import anthropic
-
-    headers = {}
-    workspace = os.environ.get("ANTHROPIC_WORKSPACE_ID")
-    if workspace:
-        headers["anthropic-workspace-id"] = workspace
-    return anthropic.Anthropic(default_headers=headers or None)
+    """Anthropic client for the configured credential mode (key or WIF)."""
+    return hcreds.client_from_env()
 
 
 def _geval(case, judge):

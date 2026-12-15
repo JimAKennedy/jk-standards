@@ -36,7 +36,7 @@ dev = [
 # exactly — its evaluate() API broke at 1.0 and its surface moves fast.
 eval = [
   "deepeval==4.3.7",
-  "anthropic>=0.40",
+  "anthropic>=1.6",
 ]
 # Optional native grammar for the C++ doc-coverage enumerator. This is the ONLY
 # place tree-sitter is declared — the base `dependencies` list stays PyYAML-only

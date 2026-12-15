@@ -156,3 +156,28 @@ These are identifiers, not credentials.
   `ci-complete` accepts a skipped eval job only when `eval-paths` succeeded
   and reported it irrelevant or not admitted. — **Why:** this extends the
   existing guarded-skip pattern rather than inventing a second one.
+
+## 2026-12-14 — executing M002/S02, Task 1
+
+- **Judgment call:** the credential-mode line is not printed from the eval
+  files, as the plan said, but by a workflow step that calls
+  `describe_mode` before the suite (Task 2). — **Why:** `pytest -q`
+  captures a passing test's stdout, so a print inside the suite would never
+  reach the log the DoD box reads.
+- **Judgment call:** the two client-building tests skip when `anthropic` is
+  not installed. — **Why:** `anthropic` lives in the `[eval]` extra, and
+  CI's offline test matrix installs only `[dev]`. This matches the
+  existing judge-test pattern.
+- **Judgment call:** `test_skill_selection.py` still builds one client per
+  case. — **Why:** under WIF each client exchanges once, with a fresh
+  GitHub token each time, so four exchanges per run are harmless, and
+  sharing a client would widen the change.
+- **Finding, not fixed (outside this slice):** the local `.env` holds the
+  retired `ANTHROPIC_API_KEY`, so `pytest evals/` fails locally with 401.
+  The user should update or delete it.
+- **Reading of DoD box 1** ("`skill-evals.yml` runs in WIF mode when given
+  the federation inputs and in key mode otherwise"): under the approved
+  sibling design, WIF mode is `skill-evals-federated.yml` and
+  `skill-evals.yml` stays key-only and byte-for-byte unchanged. The box is
+  satisfied by the pair, and its wording is kept rather than rewritten
+  mid-run.

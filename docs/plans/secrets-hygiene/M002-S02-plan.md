@@ -12,7 +12,7 @@ Status: current (2026-12-14)
 
 ## Task status
 
-- [ ] Task 1 — credential selection in the eval harness (R2)
+- [x] Task 1 — credential selection in the eval harness (R2)
 - [ ] Task 2 — the `skill-evals-federated.yml` sibling workflow (R1)
 - [ ] Task 3 — `ci.yml`: switch to the sibling, fork and Dependabot skips (R4, R5)
 - [ ] Task 4 — docs and changelog for both modes (R8)

@@ -21,10 +21,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "evals"))
 
 from harness import config as hconfig  # noqa: E402
+from harness import credentials as hcreds  # noqa: E402
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("ANTHROPIC_API_KEY"),
-    reason="ANTHROPIC_API_KEY not set — run via `make eval` with .env present",
+    hcreds.credential_mode(os.environ) is None,
+    reason="no Anthropic credential (ANTHROPIC_API_KEY, or WIF in a GitHub Actions "
+    "job with id-token: write) — run via `make eval` with .env present",
 )
 
 CFG = hconfig.load_config(ROOT)
@@ -60,13 +62,8 @@ def _inventory() -> str:
 
 
 def _client():
-    import anthropic
-
-    headers = {}
-    workspace = os.environ.get("ANTHROPIC_WORKSPACE_ID")
-    if workspace:
-        headers["anthropic-workspace-id"] = workspace
-    return anthropic.Anthropic(default_headers=headers or None)
+    """Anthropic client for the configured credential mode (key or WIF)."""
+    return hcreds.client_from_env()
 
 
 @pytest.mark.parametrize(("task", "expected"), SELECTION, ids=[e for _, e in SELECTION])

@@ -22,6 +22,8 @@ concurrency:
 #   - secrets-scan.yml       -> pull-requests: write (gitleaks PR annotation)
 #   - oidc-claims.yml        -> id-token: write      (requests this run's OIDC token
 #                               to print its decoded claims; never the token)
+#   - skill-evals-federated.yml -> id-token: write (eval job: WIF token exchange),
+#                               issues: write (schedule-only notify job)
 #   - doc-discipline.yml, pre-commit.yml -> none beyond contents: read
 # Individual jobs still re-declare their own least-privilege scope.
 permissions:
@@ -361,6 +363,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       relevant: ${{ steps.diff.outputs.relevant }}
+      admitted: ${{ steps.admit.outputs.admitted }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -375,25 +378,52 @@ jobs:
           fi
           CHANGED=$(git diff --name-only $RANGE 2>/dev/null || git diff --name-only HEAD~1 HEAD)
           echo "$CHANGED"
-          if echo "$CHANGED" | grep -qE '^(skills/|commands/|evals/|jk-standards\.yaml$|pyproject\.toml$|\.github/workflows/skill-evals\.yml$)'; then
+          if echo "$CHANGED" | grep -qE '^(skills/|commands/|evals/|jk-standards\.yaml$|pyproject\.toml$|\.github/workflows/skill-evals(-federated)?\.yml$)'; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
           else
             echo "relevant=false" >> "$GITHUB_OUTPUT"
           fi
+      # Who may spend the federated credential (secrets-hygiene D1, D5). The
+      # federation rule admits only main, release tags and maintainer-opened
+      # PRs; this job skips the rest *visibly* instead of letting the eval
+      # job fail on a token it can never get. Values arrive via env, never
+      # interpolated into the script.
+      - id: admit
+        name: Decide whether this run may use the federated credential
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          if [ -n "$HEAD_REPO" ] && [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::notice::skill-evals skipped: fork pull request ($HEAD_REPO) — a fork cannot mint the OIDC token the federated evals need. A maintainer re-runs the evals by pushing the branch to this repository and opening a PR from it."
+            echo "admitted=false" >> "$GITHUB_OUTPUT"
+          elif [ "$PR_AUTHOR" = "dependabot[bot]" ]; then
+            echo "::notice::skill-evals skipped: Dependabot pull request — by decision D5 (docs/plans/secrets-hygiene/ledger.md) a dependency bump does not hold the Anthropic credential before a human merges it. It is eval-gated after merge (push to main, weekly drift run); to gate it first, push the bump to a branch of your own and open a PR from it."
+            echo "admitted=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "admitted=true" >> "$GITHUB_OUTPUT"
+          fi
 
-  # The paid, LLM-judged gate — runs only when eval-relevant paths changed;
-  # any other PR passes through via the guarded skip that ci-complete
-  # verifies against eval-paths' own verdict (never an advisory pass).
+  # The paid, LLM-judged gate — runs only when eval-relevant paths changed
+  # and the run is admitted to the federated credential; anything else
+  # passes through via the guarded skip that ci-complete verifies against
+  # eval-paths' own verdict (never an advisory pass). Keyless: Workload
+  # Identity Federation (docs/wif-setup.md), IDs from repository variables.
   skill-evals:
     needs: eval-paths
-    if: needs.eval-paths.outputs.relevant == 'true'
-    uses: ./.github/workflows/skill-evals.yml
-    secrets: inherit
+    if: needs.eval-paths.outputs.relevant == 'true' && needs.eval-paths.outputs.admitted == 'true'
+    uses: ./.github/workflows/skill-evals-federated.yml
+    with:
+      federation-rule-id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+      organization-id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+      service-account-id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
 
   # Single check for branch protection to require. If any dependency job
   # fails, skips, or is cancelled, this fails — no advisory-pass loophole.
-  # The one sanctioned skip: skill-evals may be 'skipped' only when
-  # eval-paths itself succeeded AND reported the change set irrelevant.
+  # The sanctioned skips: skill-evals may be 'skipped' only when eval-paths
+  # itself succeeded AND reported the change set irrelevant, or the run not
+  # admitted to the federated credential (a fork or Dependabot PR, each
+  # announced by eval-paths' own notice).
   ci-complete:
     needs: [test, coverage, pre-commit, emit-check, dogfood, cpp-dogfood, package, reusable-workflow-smoke, sanitizer-nightly-smoke, deploy-site-smoke, deploy-site-fixture-smoke, secrets-scan, oidc-claims-smoke, site-build, eval-paths, skill-evals]
     if: always()
@@ -420,8 +450,10 @@ jobs:
             exit 1
           fi
           if [[ "${{ needs.skill-evals.result }}" != "success" ]]; then
-            if [[ "${{ needs.skill-evals.result }}" == "skipped" && "${{ needs.eval-paths.outputs.relevant }}" != "true" ]]; then
+            if [[ "${{ needs.skill-evals.result }}" == "skipped" && "${{ needs.eval-paths.result }}" == "success" && "${{ needs.eval-paths.outputs.relevant }}" != "true" ]]; then
               echo "skill-evals skipped: no eval-relevant paths changed"
+            elif [[ "${{ needs.skill-evals.result }}" == "skipped" && "${{ needs.eval-paths.result }}" == "success" && "${{ needs.eval-paths.outputs.admitted }}" != "true" ]]; then
+              echo "skill-evals skipped: run not admitted to the federated credential (fork or Dependabot PR; see eval-paths' notice)"
             else
               echo "skill-evals did not pass (result: ${{ needs.skill-evals.result }})"
               exit 1

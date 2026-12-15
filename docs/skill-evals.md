@@ -4,7 +4,7 @@ class: gated
 
 # Skill evaluation discipline
 
-Status: current (2026-09-16)
+Status: current (2026-12-15)
 
 The skills under `skills/` are prose whose whole value is changing agent
 behavior — and prose regressions, trigger failures, and model drift are
@@ -42,16 +42,52 @@ decisions file, never a quiet edit to make a run pass.
   false-greens. This is the `eval` validation token in
   `.jk/validations.yml`.
 - **Per pull request**: the `eval-paths` job in CI detects changes to
-  skills, commands, the corpus, the config, or the workflow itself, and
-  only then runs the paid gate; `ci-complete` sanctions a skip solely on
-  eval-paths' own not-relevant verdict.
+  skills, commands, the corpus, the config, or either eval workflow, and
+  only then runs the paid gate. It also decides whether the run may use
+  the federated credential: a fork PR or a Dependabot PR is not admitted
+  and is skipped with a `::notice` naming why and how to recover.
+  `ci-complete` sanctions a skip solely on eval-paths' own verdict,
+  not-relevant or not-admitted.
 - **On every release tag**: `release.yml` runs the full corpus before
   publishing — no release ships unevaluated skills. A flaky judge
   failure there is resolved by re-running the job, never by re-tagging.
-- **Weekly**: the scheduled run re-scores the unchanged corpus on
-  current models — the model-drift watch no diff-based check can
-  provide. Failures drive a single label-deduped `skill-evals-drift`
-  issue; green closes it.
+- **Weekly**: the scheduled run of `skill-evals-federated.yml` re-scores
+  the unchanged corpus on current models — the model-drift watch no
+  diff-based check can provide. Failures drive a single label-deduped
+  `skill-evals-drift` issue; green closes it.
+
+## Credential modes
+
+The harness (`evals/harness/credentials.py`) runs in one of two modes and
+names it in the run log (`skill-evals credential mode: …`) before the suite:
+
+- **Key** — `ANTHROPIC_API_KEY`, plus `ANTHROPIC_WORKSPACE_ID` for an
+  org-level key, sent as the `anthropic-workspace-id` header. This is the
+  local mode and what `skill-evals.yml` passes; a consumer calling that
+  workflow with `secrets: inherit` sees no change.
+- **WIF** — Anthropic Workload Identity Federation, used by
+  `skill-evals-federated.yml` and by every CI path in this repository. No
+  key is stored: the job mints a GitHub Actions OIDC token, which Anthropic
+  exchanges for a short-lived access token if it matches a federation rule.
+  The caller must grant `id-token: write` — a called workflow can never ask
+  for more than its caller grants, which is why WIF is a sibling workflow
+  rather than a mode of `skill-evals.yml`. The rule, organization and
+  service-account IDs are identifiers, stored as repository variables;
+  setup is `docs/wif-setup.md`.
+
+WIF wins when both are configured, because the SDK would otherwise let a
+stray key shadow federation. Anthropic accepts each GitHub token only once,
+so the harness fetches a fresh one for every exchange. Under WIF no
+workspace header is sent: the SDK documents per-request workspace selection
+as unsupported for federation tokens, and the rule's single workspace
+applies.
+
+Who may use the federated credential is policy, recorded as decisions D1
+and D5 in `docs/plans/secrets-hygiene/ledger.md`. The rule admits runs from
+`main`, release tags, and pull requests the maintainer opened. A fork
+cannot mint a token at all. A Dependabot PR can, but is deliberately
+excluded: a dependency bump is third-party code and should not hold the
+credential before a human merges it. It is eval-gated after merge instead.
 
 ## Reading a failure
 

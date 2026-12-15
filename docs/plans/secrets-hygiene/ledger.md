@@ -4,7 +4,7 @@ class: gated
 
 # Secrets Hygiene Ledger
 
-Status: current (2026-12-07)
+Status: current (2026-12-15)
 
 **Source:** VISION-secrets-hygiene.md (repo root, 2026-12-07), refined at
 assess time on 2026-12-07 with the decisions and additions recorded under
@@ -57,27 +57,28 @@ Anthropic key. Same-repo PRs, `main` and the weekly drift run are all gated,
 a fork PR can never obtain a token, and consumers passing a key to
 `skill-evals.yml` see no change.
 **Branch:** milestone/M002-federated-evals
-**Status:** planned
+**Status:** done
 
 ### Slice M002/S01 — Observe the claims and set up federation
 
+**Plan:** M002-S01-plan.md
 **Validation:** live, discipline
 **Evidence:** evidence/M002-S01.md
-**Status:** open
+**Status:** done
 
 **Definition of Done**
 
-- [ ] The evidence file records decoded claims from real runs of the M001
+- [x] The evidence file records decoded claims from real runs of the M001
       diagnostic for a push to `main`, a scheduled run, a same-repo PR and a
       Dependabot PR (run IDs named). It also records whether the Dependabot
       run could obtain a token at all.
-- [ ] D1 is resolved in this ledger. It stays (b) if a claim (`actor` or
+- [x] D1 is resolved in this ledger. It stays (b) if a claim (`actor` or
       another) distinguishes a same-repo PR from a fork PR in a way a rule
       can match, otherwise it falls back to (a), with the reason written
       under "Decisions adopted at assess".
-- [ ] A Console-setup runbook exists under `docs/` and passes the
+- [x] A Console-setup runbook exists under `docs/` and passes the
       discipline checks
-- [ ] The service account, GitHub issuer and federation rule or rules
+- [x] The service account, GitHub issuer and federation rule or rules
       exist, written against the observed claims and restricted by
       repository ID and owner, with a token lifetime of at least 3600
       seconds. The resulting IDs are stored as repository variables (shown
@@ -85,59 +86,62 @@ a fork PR can never obtain a token, and consumers passing a key to
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| R3 | Capture the real `sub` and claims per event type, then write the rule against observed claims (repository ID + owner, ref/event constraint per D1, lifetime covering the ~26-minute suite) | `evidence/M002-S01.md`, Claude Console | claims and run IDs recorded in `evidence/M002-S01.md`; rule parameters recorded beside them | `open` |
-| R6 | Console-setup runbook: service account, GitHub issuer, rule(s), IDs recorded as repository variables; notes that later `workspace:inference` issuers and rules can be managed through the Admin API with an OAuth token | `docs/` | the runbook doc; `doc-taxonomy` and `status-prose` green over it | `open` |
+| R3 | Capture the real `sub` and claims per event type, then write the rule against observed claims (repository ID + owner, ref/event constraint per D1, lifetime covering the ~26-minute suite) | `evidence/M002-S01.md`, Claude Console | claims and run IDs recorded in `evidence/M002-S01.md`; rule parameters recorded beside them | `done` |
+| R6 | Console-setup runbook: service account, GitHub issuer, rule(s), IDs recorded as repository variables; notes that later `workspace:inference` issuers and rules can be managed through the Admin API with an OAuth token | `docs/` | the runbook doc; `doc-taxonomy` and `status-prose` green over it | `done` |
 
 ### Slice M002/S02 — WIF credential mode
 
 **Depends:** M002/S01
+**Plan:** M002-S02-plan.md
 **Validation:** format, unit, discipline, emit-fresh, gate, live
 **Evidence:** evidence/M002-S02.md
-**Status:** open
+**Status:** done
 
 **Definition of Done**
 
-- [ ] `skill-evals.yml` runs in WIF mode when given the federation inputs
+- [x] `skill-evals.yml` runs in WIF mode when given the federation inputs
       and in key mode otherwise. A key-only caller's behaviour is unchanged.
-- [ ] The eval harness treats either credential as present, and whether
+- [x] The eval harness treats either credential as present, and whether
       the workspace header is harmless or rejected under WIF is verified and
       recorded
-- [ ] Fork PRs skip the eval job with a visible notice, and `ci-complete`
+- [x] Fork PRs skip the eval job with a visible notice, and `ci-complete`
       accepts exactly that skip
-- [ ] Dependabot PRs behave as M002/S01's evidence decided
-- [ ] A same-repo PR run is green in WIF mode, and its log names the
+- [x] Dependabot PRs behave as M002/S01's evidence decided
+- [x] A same-repo PR run is green in WIF mode, and its log names the
       credential mode (run ID recorded)
-- [ ] `docs/skill-evals.md` and the CHANGELOG cover both modes and the
+- [x] `docs/skill-evals.md` and the CHANGELOG cover both modes and the
       caller's `id-token: write` requirement
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| R1 | WIF as an added credential mode in the reusable workflow: federation IDs as inputs, OIDC token fetched with audience `https://api.anthropic.com`, guard becomes "require a credential". Partly satisfied at assess: the caller-ceiling half is already enforced for local callers by the `workflow-permissions` check, and `ci.yml` already grants `id-token: write`; consumer docs for remote callers remain | `.github/workflows/skill-evals.yml` | `live` WIF-mode PR run; `workflow-permissions` green | `open` |
-| R2 | Eval harness detects either credential; the workspace header is sent on the key path only | `evals/test_skills_eval.py`, `evals/test_skill_selection.py` | pytest cases for credential detection and header selection | `open` |
-| R4 | PR and fork policy per D1: in-workflow skip when the head repo is not this repo, plus claim restrictions as defence in depth | `.github/workflows/skill-evals.yml`, `.github/workflows/ci.yml` | `ci-complete` skip-guard logic; fork-skip condition recorded in evidence | `open` |
-| R5 | Dependabot behaviour: WIF if M002/S01 shows a token is obtainable and safely admissible, otherwise a visible skip naming the re-run-from-a-branch recovery | `.github/workflows/skill-evals.yml`, `.github/workflows/ci.yml` | the decision and its run ID recorded in `evidence/M002-S02.md` | `open` |
-| R8 | Docs and changelog for both modes, the caller permission, and the fork and Dependabot behaviour; the site's skill-evals page follows through the drift gates | `docs/skill-evals.md`, `CHANGELOG.md`, `site/` | `doc-drift` and `status-prose` green | `open` |
+| R1 | WIF as an added credential mode in the reusable workflow: federation IDs as inputs, OIDC token fetched with audience `https://api.anthropic.com`, guard becomes "require a credential". Partly satisfied at assess: the caller-ceiling half is already enforced for local callers by the `workflow-permissions` check, and `ci.yml` already grants `id-token: write`; consumer docs for remote callers remain | `.github/workflows/skill-evals.yml`, `.github/workflows/skill-evals-federated.yml`, `.github/workflows/release.yml` (assess gap, added 2026-12-15: the release path also called the key workflow; see `M002-decisions.md`) | `live` WIF-mode PR run; `workflow-permissions` green | `done` |
+| R2 | Eval harness detects either credential; the workspace header is sent on the key path only | `evals/test_skills_eval.py`, `evals/test_skill_selection.py` | pytest cases for credential detection and header selection | `done` |
+| R4 | PR and fork policy per D1: in-workflow skip when the head repo is not this repo, plus claim restrictions as defence in depth | `.github/workflows/skill-evals.yml`, `.github/workflows/ci.yml` | `ci-complete` skip-guard logic; fork-skip condition recorded in evidence | `done` |
+| R5 | Dependabot behaviour: WIF if M002/S01 shows a token is obtainable and safely admissible, otherwise a visible skip naming the re-run-from-a-branch recovery | `.github/workflows/skill-evals.yml`, `.github/workflows/ci.yml` | the decision and its run ID recorded in `evidence/M002-S02.md` | `done` |
+| R8 | Docs and changelog for both modes, the caller permission, and the fork and Dependabot behaviour; the site's skill-evals page follows through the drift gates | `docs/skill-evals.md`, `CHANGELOG.md`, `site/` | `doc-drift` and `status-prose` green | `done` |
 
 ### Slice M002/S03 — Cut over and retire the key
 
 **Depends:** M002/S02
+**Plan:** M002-S03-plan.md
 **Validation:** live, discipline
 **Evidence:** evidence/M002-S03.md
-**Status:** open
+**Status:** done
 
 **Definition of Done**
 
-- [ ] `ci.yml` passes the federation inputs to `skill-evals.yml`
-- [ ] `ANTHROPIC_API_KEY` and `ANTHROPIC_WORKSPACE_ID` are deleted from both
+- [x] `ci.yml` passes the federation inputs to `skill-evals.yml`
+- [x] `ANTHROPIC_API_KEY` and `ANTHROPIC_WORKSPACE_ID` are deleted from both
       the Actions and the Dependabot stores, and a fresh PR run afterwards is
       still green (run ID recorded)
-- [ ] The key set by hand at the 2026-12-07 UTC rotation is deactivated in the Claude Console
-- [ ] A key-free run on the scheduled path (`workflow_dispatch` on `main`
-      after merge, or the next Monday run) is recorded
+- [x] The key set by hand at the 2026-12-07 UTC rotation is deactivated in the Claude Console
+- [x] The key-free scheduled-path run is handed to `/jk:close` (D6): after
+      merge, it dispatches `skill-evals-federated.yml` on `main` and records
+      the run ID in this slice's evidence
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| R7 | Cut over and retire the stored key. The stores are emptied before merge on purpose: a green run with no key present is the proof. Other eval-path PRs fail between the deletion and the merge, a minutes-long window in a single-maintainer repo | `.github/workflows/ci.yml`, repo secret stores, Claude Console | `gh secret list` and `gh secret list --app dependabot` output plus the key-free run IDs in `evidence/M002-S03.md` | `open` |
+| R7 | Cut over and retire the stored key. The stores are emptied before merge on purpose: a green run with no key present is the proof. Other eval-path PRs fail between the deletion and the merge, a minutes-long window in a single-maintainer repo | `.github/workflows/ci.yml`, repo secret stores, Claude Console | `gh secret list` and `gh secret list --app dependabot` output plus the key-free run IDs in `evidence/M002-S03.md` | `done` |
 | I1 | §6 interim action: rotate the dead key by hand to unblock CI until federation lands | — | done outside the ledger on 2026-12-07 (GitHub secret timestamps 2026-12-07 UTC): both stores updated; run 47957934087 green (10 passed); PR #138 green and merged; issue #136 closed | `accepted` |
 | D3 | Deactivate old Anthropic keys automatically through the Admin API | — | declined at assess: it would need an Admin API key, a long-lived and highly privileged secret, which this programme exists to remove; `rotate` reminds the operator to deactivate in the Console instead | `accepted` |
 
@@ -409,6 +413,25 @@ whole programme ships in a release that consumers can pin.
   cannot distinguish a same-repo PR from a fork PR in a rule, the policy
   becomes (a), `main` and the schedule only, and the reason is recorded
   here.
+  **Resolved (2026-12-14): stays (b).** M002/S01's observed claims
+  (`evidence/M002-S01.md`) show that every PR shares one `sub`, but
+  `actor_id` separates the maintainer's PRs (`3583121`) from everyone
+  else's. The rule's CEL condition admits `pull_request` only for that
+  `actor_id`, so the fallback is not needed.
+- **D5 — Dependabot PRs skip the evals (2026-12-14):** Dependabot PR runs
+  *can* obtain an OIDC token (`actor_id` `49699333`, runs 49218218041 and
+  49218281453). The rule deliberately does not admit them, and the eval job
+  skips them with a visible notice (R5, M002/S02). **Rationale:** a
+  Dependabot PR is new third-party code executing in CI. Admitting it would
+  let a compromised dependency release use an Anthropic credential, and the
+  rule's `workspace:developer` scope, the narrowest the Console offers, is
+  broader than inference. **Cost, accepted:** a dependency bump, such as
+  the eval harness's own `deepeval`, is not eval-gated on its PR. It is
+  gated after merge by the push-to-`main` run and the weekly schedule. To
+  gate one before merge, the maintainer pushes the bump to a branch of
+  their own, where the PR's `actor_id` is admitted. Until M002/S03 empties
+  the Dependabot secret store, Dependabot PRs still run the evals on the
+  stored key.
 - **D2 — Manifest location:** `~/.config/jk-standards/secrets.yaml`,
   overridable by flag or environment variable. The operator's cross-repo
   inventory stays out of this public repo, and the schema and an example
@@ -430,6 +453,13 @@ whole programme ships in a release that consumers can pin.
   that can only be proven against real GitHub, the real keychain or a real
   provider. It is not automatable: the run ID or output goes in the
   evidence file.
+- **D6 — Post-merge proof at close (2026-12-15):** M002/S03's
+  scheduled-path box was reworded, with the user's consent, from "a
+  key-free scheduled-path run is recorded" to a hand-off to `/jk:close`.
+  The sibling workflow exists on `main` only after merge, and a slice must
+  be done before it ships. `/jk:close` dispatches
+  `skill-evals-federated.yml` on `main` and records the run. The key-free
+  PR run stays a pre-merge proof (a second probe PR).
 - **Cutover ordering (M002/S03):** the secret stores are emptied before
   merge, so a green run with no key present proves the switch. The
   failure window for other eval-path PRs is accepted.

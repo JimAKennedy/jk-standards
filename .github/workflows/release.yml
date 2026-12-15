@@ -122,14 +122,20 @@ jobs:
   # skills. The tag is already immutable here, so a flaky judge failure
   # is resolved by re-running this job — never by re-tagging.
   skill-evals:
-    # The callee's schedule-only notify job declares issues: write; it can
-    # never fire on a workflow_call, but permission composition is static,
-    # so the caller must still grant the ceiling.
+    # Keyless: Workload Identity Federation, whose rule admits release-tag
+    # pushes (docs/wif-setup.md). id-token: write is for the eval job's
+    # token exchange. The callee's schedule-only notify job declares
+    # issues: write; it can never fire on a workflow_call, but permission
+    # composition is static, so the caller must still grant the ceiling.
     permissions:
       contents: read
+      id-token: write
       issues: write
-    uses: ./.github/workflows/skill-evals.yml
-    secrets: inherit
+    uses: ./.github/workflows/skill-evals-federated.yml
+    with:
+      federation-rule-id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+      organization-id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+      service-account-id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
 
   github-release:
     needs: [verify, package, skill-evals]

@@ -61,7 +61,7 @@ via a standard `repo:` entry pinned to a release tag.
 
 ### 3. Reusable CI workflows (`.github/workflows/`)
 
-Seven `workflow_call` workflows ship today. `doc-discipline.yml` wraps the doc
+Eight `workflow_call` workflows ship today. `doc-discipline.yml` wraps the doc
 anti-drift checks for PR gating in a consuming repo; `pre-commit.yml` runs
 `pre-commit run --all-files` against the caller's checkout so a repo gates on its
 hooks with a two-line caller (an optional `local-config` input runs a second,
@@ -78,7 +78,11 @@ repo's `jk-standards emit all`) and a Node-only prebuild (`python-version: ""`);
 dedicated job a caller gates on with a two-line `uses:`, the same job this repo's
 own `ci.yml` consumes and that `.pre-commit-hooks.yaml` also exposes as a local
 `secrets-scan` hook. `skill-evals.yml` is the LLM-judged skill-evaluation
-gate, also run weekly on its own schedule as a model-drift watch.
+gate, authenticated by a stored `ANTHROPIC_API_KEY`; its sibling
+`skill-evals-federated.yml` runs the same gate keylessly through Anthropic
+Workload Identity Federation (the caller grants `id-token: write`; setup in
+`docs/wif-setup.md`), and in this repo also carries the weekly model-drift
+watch.
 `oidc-claims.yml` prints the decoded claims of a run's GitHub Actions OIDC token
 — never the token itself — so a federation rule (Anthropic Workload Identity
 Federation, a cloud OIDC trust policy) is written against claims observed on

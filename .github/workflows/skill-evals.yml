@@ -13,11 +13,14 @@
 # secrets and a silent skip would read as green. ANTHROPIC_WORKSPACE_ID is
 # optional (org-level keys need it; workspace-scoped keys do not).
 #
-# The weekly schedule is the model-drift watch: an unchanged corpus
+# A caller's scheduled run is a model-drift watch: an unchanged corpus
 # re-scored on current models, failures surfacing through the notify job's
 # label-deduped skill-evals-drift issue (open/update on red, close on
 # green) — the same posture sanitizer-nightly uses. Flaky-judge recovery is
-# re-running the job, never re-tagging or force-merging.
+# re-running the job, never re-tagging or force-merging. jk-standards' own
+# drift watch runs keylessly in the WIF sibling, skill-evals-federated.yml;
+# prefer that sibling wherever a federation rule can be set up
+# (docs/wif-setup.md).
 
 name: skill-evals
 
@@ -28,9 +31,6 @@ on:
         required: false
       ANTHROPIC_WORKSPACE_ID:
         required: false
-  schedule:
-    - cron: "17 6 * * 1"
-  workflow_dispatch:
 
 permissions:
   contents: read

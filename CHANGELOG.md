@@ -18,6 +18,30 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   rather than failing. This repo's `ci.yml` calls it on every push and pull
   request (gated by `ci-complete`); the workflow also runs on its own weekly
   schedule.
+- **`skill-evals-federated.yml` — the keyless eval gate**
+  (`.github/workflows/skill-evals-federated.yml`; secrets-hygiene M002):
+  the same LLM-judged gate as `skill-evals.yml`, authenticated by Anthropic
+  Workload Identity Federation instead of a stored API key. The caller
+  must grant `id-token: write`; the federation rule, organization and
+  service-account IDs are optional inputs that fall back to repository
+  variables. Setup runbook: `docs/wif-setup.md`.
+- **Two credential modes in the eval harness**
+  (`evals/harness/credentials.py`): an API key as before, or WIF with a
+  fresh GitHub OIDC token per exchange. The workspace header is sent on
+  the key path only.
+
+### Changed
+
+- **This repository's evals no longer use a stored key.** `ci.yml` and
+  `release.yml` call the federated sibling. Fork pull requests and
+  Dependabot pull requests skip the gate with a visible notice, and
+  `ci-complete` accepts exactly those skips (secrets-hygiene D1, D5).
+  `skill-evals.yml` is unchanged for key-mode callers. Its own weekly
+  schedule, which only ever fired in this repository, moved to the
+  sibling.
+- **The `[eval]` extra requires `anthropic>=1.6`**, the first version
+  observed to carry `WorkloadIdentityCredentials`. The previous floor was
+  0.40.
 
 ## [0.19.0] - 2026-09-20
 

@@ -1,0 +1,164 @@
+# Reusable LLM-judged skill-evaluation gate, authenticated by Anthropic
+# Workload Identity Federation (WIF) instead of a stored API key. Consume
+# from a pinned tag:
+#
+#   permissions:
+#     contents: read
+#     id-token: write   # required: the eval job mints a GitHub OIDC token
+#     issues: write     # the schedule-only notify job's static ceiling
+#   jobs:
+#     skill-evals:
+#       uses: JimAKennedy/jk-standards/.github/workflows/skill-evals-federated.yml@<tag>
+#       with:
+#         federation-rule-id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+#         organization-id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+#         service-account-id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}  # optional
+#
+# The sibling of skill-evals.yml (key mode). It exists separately because a
+# called workflow can never ask for more permissions than its caller grants:
+# putting `id-token: write` into skill-evals.yml would break every key-only
+# caller. The eval steps shared with skill-evals.yml are kept identical by
+# tests/test_skill_evals_workflows.py.
+#
+# No secret is read: the federation IDs are identifiers (repository
+# variables), and each token exchange spends a fresh, five-minute GitHub
+# token that only a run matching the federation rule can use. Never pass
+# ANTHROPIC_API_KEY here — the SDK would prefer it and silently shadow WIF.
+# Setup: docs/wif-setup.md. Fork pull requests cannot mint a token; callers
+# skip them visibly (see ci.yml's eval-paths job) rather than fail.
+#
+# In this repository it also carries the weekly model-drift watch: an
+# unchanged corpus re-scored on current models, failures surfacing through
+# the notify job's label-deduped skill-evals-drift issue.
+
+name: skill-evals-federated
+
+on:
+  workflow_call:
+    inputs:
+      federation-rule-id:
+        description: Anthropic federation rule ID (fdrl_...); empty falls back to vars.ANTHROPIC_FEDERATION_RULE_ID
+        type: string
+        default: ""
+      organization-id:
+        description: Anthropic organization ID (UUID); empty falls back to vars.ANTHROPIC_ORGANIZATION_ID
+        type: string
+        default: ""
+      service-account-id:
+        description: Optional service account ID (svac_...); empty falls back to vars.ANTHROPIC_SERVICE_ACCOUNT_ID
+        type: string
+        default: ""
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# region:skill-evals-federated-jobs
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install with the eval extra
+        run: pip install -e ".[eval]"
+      - name: Require the federation configuration
+        env:
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ inputs.federation-rule-id || vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ inputs.organization-id || vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ inputs.service-account-id || vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          [ -n "$ANTHROPIC_FEDERATION_RULE_ID" ] || missing="$missing federation-rule-id"
+          [ -n "$ANTHROPIC_ORGANIZATION_ID" ] || missing="$missing organization-id"
+          [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] || missing="$missing id-token"
+          if [ -n "$missing" ]; then
+            echo "::error::skill-evals-federated is missing:${missing}. The IDs come from inputs or repository variables (docs/wif-setup.md); 'id-token' means this run cannot mint a GitHub OIDC token — the caller must grant id-token: write, and fork pull requests never can (a maintainer re-runs from a branch in this repo)."
+            exit 1
+          fi
+      - name: Log the credential mode
+        env:
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ inputs.federation-rule-id || vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ inputs.organization-id || vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ inputs.service-account-id || vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+        run: python -c 'import os, sys; sys.path.insert(0, "evals"); from harness.credentials import describe_mode; print(describe_mode(os.environ))'
+      - name: Run the eval suite
+        id: suite
+        env:
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ inputs.federation-rule-id || vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ inputs.organization-id || vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ inputs.service-account-id || vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+        run: python -m pytest evals/ -q
+      # Upload on failure too: a red drift run's scores are the ones worth
+      # reading, and without this they are discarded with the job.
+      - if: ${{ !cancelled() && steps.suite.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skill-evals-results
+          path: evals/results/*.json
+          retention-days: 14
+          if-no-files-found: error
+
+  # Schedule runs only: the drift watch's single living issue. PR runs
+  # surface through ci-complete; a scheduled failure has no PR to be seen
+  # on, so it gets the sanitizer-nightly issue posture instead.
+  notify:
+    needs: [eval]
+    if: always() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - name: Open, update, or close the skill-evals-drift issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          EVAL_RESULT: ${{ needs.eval.result }}
+        with:
+          script: |
+            const LABEL = 'skill-evals-drift';
+            const failed = process.env.EVAL_RESULT !== 'success';
+            const { owner, repo } = context.repo;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'open', labels: LABEL, per_page: 100,
+            });
+
+            if (failed) {
+              const body = [
+                'Weekly skill-eval drift run failed: an unchanged corpus no longer passes on current models.',
+                '',
+                `Run: ${runUrl}`,
+              ].join('\n');
+              if (open.length > 0) {
+                await github.rest.issues.createComment({
+                  owner, repo, issue_number: open[0].number, body,
+                });
+                core.notice(`Updated existing #${open[0].number}`);
+              } else {
+                const created = await github.rest.issues.create({
+                  owner, repo, title: 'Skill-eval drift failure', labels: [LABEL], body,
+                });
+                core.notice(`Opened #${created.data.number}`);
+              }
+            } else if (open.length > 0) {
+              for (const issue of open) {
+                await github.rest.issues.createComment({
+                  owner, repo, issue_number: issue.number,
+                  body: `Weekly drift run green again: ${runUrl}`,
+                });
+                await github.rest.issues.update({
+                  owner, repo, issue_number: issue.number, state: 'closed',
+                });
+              }
+              core.notice('Closed drift issue(s) on green');
+            }
+# endregion:skill-evals-federated-jobs

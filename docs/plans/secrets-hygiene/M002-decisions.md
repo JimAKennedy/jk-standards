@@ -233,3 +233,24 @@ These are identifiers, not credentials.
   (`deepeval` 4.3.7, `anthropic` 1.6.0): unit 610 passed, 1 skipped;
   discipline, emit-fresh and format exit 0; doc-drift against
   `origin/main` 2 mappings satisfied; gate 19 passed, 0 failed.
+
+## 2026-12-15 — planning M002/S03
+
+- **Q:** who deletes `ANTHROPIC_API_KEY` and `ANTHROPIC_WORKSPACE_ID` from
+  the Actions and Dependabot stores? — **A:** Claude runs
+  `gh secret delete` now, recording `gh secret list` before and after
+  (names and dates only).
+- **Q:** S03's last box needs a key-free run on the scheduled path, which
+  exists only on `main` after merge. How should it be handled? —
+  **A:** verify it at `/jk:close`. Before the review gate, a second probe
+  PR after the deletion proves a key-free PR run. The box is reworded,
+  with the user's consent, so that `/jk:close` dispatches
+  `skill-evals-federated.yml` on `main` and records the run. This is
+  recorded as D6 in the ledger.
+- **Decision:** S03 is classified **bounded**. — **Why:** an operational
+  cutover. The only code change (`ci.yml` passing the federation inputs)
+  already landed in S02 Task 3 and is verified here, not rewritten.
+- **Pending user action (carried from S02):** confirm that the release-tag
+  clause was added to the rule's condition.
+- **Pending user action:** deactivate the hand-set key from the
+  2026-12-07 UTC rotation in the Claude Console.

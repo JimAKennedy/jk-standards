@@ -123,9 +123,10 @@ a fork PR can never obtain a token, and consumers passing a key to
 ### Slice M002/S03 — Cut over and retire the key
 
 **Depends:** M002/S02
+**Plan:** M002-S03-plan.md
 **Validation:** live, discipline
 **Evidence:** evidence/M002-S03.md
-**Status:** open
+**Status:** in-progress
 
 **Definition of Done**
 
@@ -134,8 +135,9 @@ a fork PR can never obtain a token, and consumers passing a key to
       the Actions and the Dependabot stores, and a fresh PR run afterwards is
       still green (run ID recorded)
 - [ ] The key set by hand at the 2026-12-07 UTC rotation is deactivated in the Claude Console
-- [ ] A key-free run on the scheduled path (`workflow_dispatch` on `main`
-      after merge, or the next Monday run) is recorded
+- [ ] The key-free scheduled-path run is handed to `/jk:close` (D6): after
+      merge, it dispatches `skill-evals-federated.yml` on `main` and records
+      the run ID in this slice's evidence
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
@@ -451,6 +453,13 @@ whole programme ships in a release that consumers can pin.
   that can only be proven against real GitHub, the real keychain or a real
   provider. It is not automatable: the run ID or output goes in the
   evidence file.
+- **D6 — Post-merge proof at close (2026-12-15):** M002/S03's
+  scheduled-path box was reworded, with the user's consent, from "a
+  key-free scheduled-path run is recorded" to a hand-off to `/jk:close`.
+  The sibling workflow exists on `main` only after merge, and a slice must
+  be done before it ships. `/jk:close` dispatches
+  `skill-evals-federated.yml` on `main` and records the run. The key-free
+  PR run stays a pre-merge proof (a second probe PR).
 - **Cutover ordering (M002/S03):** the secret stores are emptied before
   merge, so a green run with no key present proves the switch. The
   failure window for other eval-path PRs is accepted.

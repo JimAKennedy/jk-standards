@@ -216,3 +216,20 @@ These are identifiers, not credentials.
 - **Judgment call:** the eval-path pattern matches both
   `skill-evals.yml` and `skill-evals-federated.yml`. — **Why:** a change to
   either workflow changes what the gate runs.
+
+## 2026-12-15 — executing M002/S02, Task 5: rebase before the probe
+
+- **Finding:** probe PR #147 conflicted with `main`, which had gained 11
+  commits: the Dependabot and pre-commit.ci merges, #142–#146. GitHub
+  therefore built no merge ref, and `CI` never started. Only
+  `pre-commit.ci` reported.
+- **Judgment call:** rebase `milestone/M002-federated-evals` onto
+  `origin/main` now, before `/jk:ship`. No PR exists for the milestone
+  branch, so nothing reviewed is rewritten. The one conflict was in
+  `pyproject.toml`'s `[eval]` extra, where `main` bumped `deepeval` to
+  `4.3.7` and Task 1 raised `anthropic` to `>=1.6` on the adjacent line.
+  Both changes were kept. — **Why:** each side changed its own line, so
+  keeping both is the only resolution. After rebasing and reinstalling
+  (`deepeval` 4.3.7, `anthropic` 1.6.0): unit 610 passed, 1 skipped;
+  discipline, emit-fresh and format exit 0; doc-drift against
+  `origin/main` 2 mappings satisfied; gate 19 passed, 0 failed.

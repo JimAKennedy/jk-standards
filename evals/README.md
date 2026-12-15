@@ -47,6 +47,11 @@ fails for absence. Cost scales with corpus size × runs × two arms plus one
 judge call per output; the per-call `max_output_tokens` and suite-level
 `max_cases` caps bound a runaway.
 
+CI does not use a key: every CI path runs through
+`.github/workflows/skill-evals-federated.yml` under Workload Identity
+Federation, and the CI log names the credential mode before the suite
+starts. Both modes are described in `docs/skill-evals.md`.
+
 ## Reading a failure
 
 - *below threshold*: the with-skill output did not satisfy the rubric —

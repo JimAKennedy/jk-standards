@@ -15,7 +15,7 @@ Status: current (2026-12-14)
 - [x] Task 1 — credential selection in the eval harness (R2)
 - [x] Task 2 — the `skill-evals-federated.yml` sibling workflow (R1)
 - [x] Task 3 — `ci.yml`: switch to the sibling, fork and Dependabot skips (R4, R5)
-- [ ] Task 4 — docs and changelog for both modes (R8)
+- [x] Task 4 — docs and changelog for both modes (R8)
 - [ ] Task 5 — live probe PR in WIF mode; slice done
 
 ## Definition of Done

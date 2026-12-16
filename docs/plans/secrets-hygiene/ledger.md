@@ -4,7 +4,7 @@ class: gated
 
 # Secrets Hygiene Ledger
 
-Status: current (2026-12-15)
+Status: current (2026-12-16)
 
 **Source:** VISION-secrets-hygiene.md (repo root, 2026-12-07), refined at
 assess time on 2026-12-07 with the decisions and additions recorded under
@@ -153,10 +153,11 @@ its age, its stores and whether it is managed, without reading a value. Any
 repo can run a check that fails when a workflow uses a secret its
 `jk-standards.yaml` does not declare.
 **Branch:** milestone/M003-secrets-standard
-**Status:** planned
+**Status:** in-progress
 
 ### Slice M003/S01 — The standard and the declaration format
 
+**Plan:** M003-S01-plan.md
 **Validation:** format, unit, emit-fresh, discipline, gate
 **Evidence:** evidence/M003-S01.md
 **Status:** open
@@ -183,6 +184,7 @@ repo can run a check that fails when a workflow uses a secret its
 
 ### Slice M003/S02 — The declared-secrets check
 
+**Plan:** M003-S02-plan.md
 **Depends:** M003/S01
 **Validation:** format, unit, emit-fresh, discipline, gate
 **Evidence:** evidence/M003-S02.md
@@ -207,6 +209,7 @@ repo can run a check that fails when a workflow uses a secret its
 
 ### Slice M003/S03 — `jk-standards secrets audit`
 
+**Plan:** M003-S03-plan.md
 **Depends:** M003/S01
 **Validation:** format, unit, discipline, gate, live
 **Evidence:** evidence/M003-S03.md

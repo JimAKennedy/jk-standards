@@ -1251,6 +1251,114 @@
     },
     {
       "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/__init__.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "__init__",
+      "signals": {
+        "docstring": true,
+        "drift": false,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "class",
+      "lineno": 49,
+      "name": "KeychainRef",
+      "signals": {
+        "docstring": false,
+        "drift": false,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "class",
+      "lineno": 65,
+      "name": "Manifest",
+      "signals": {
+        "docstring": false,
+        "drift": false,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "class",
+      "lineno": 55,
+      "name": "ManifestEntry",
+      "signals": {
+        "docstring": false,
+        "drift": false,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "class",
+      "lineno": 44,
+      "name": "ManifestError",
+      "signals": {
+        "docstring": false,
+        "drift": false,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "method",
+      "lineno": 78,
+      "name": "entries_for",
+      "signals": {
+        "docstring": true,
+        "drift": false,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "function",
+      "lineno": 135,
+      "name": "load_manifest",
+      "signals": {
+        "docstring": true,
+        "drift": false,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "manifest",
+      "signals": {
+        "docstring": true,
+        "drift": false,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "function",
+      "lineno": 85,
+      "name": "manifest_path",
+      "signals": {
+        "docstring": true,
+        "drift": false,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
       "file": "src/jk_standards/skills_install.py",
       "kind": "class",
       "lineno": 76,

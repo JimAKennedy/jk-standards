@@ -126,3 +126,16 @@ correctable at the design approval):
   at the M003 gate.
 - **Q:** approve the M003 design (the three plans and the choices above)
   so the run can execute unattended? — **A:** approved, run it.
+
+## 2026-12-16 — executing M003/S01
+
+- **Decision (judgment call, Task 2):** `Manifest.ambiguities()` from the
+  plan became `Manifest.entries_for(repo, name)` returning every match.
+  `audit` raises a config error when more than one entry matches a
+  discovered repo's secret. — **Why:** ambiguity is a property of a
+  discovered repo plus a name, so the manifest cannot compute it alone.
+- **Decision (judgment call, Task 2):** unknown keys are rejected at every
+  level of the manifest, in addition to the value-like keys. — **Why:** a
+  misspelt `keychian:` would otherwise silently leave an entry without a
+  value source. Strict rejection follows `config.py`'s "reject, never
+  coerce" rule.

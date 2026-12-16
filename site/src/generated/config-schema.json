@@ -212,6 +212,12 @@
       "type": "list[str]"
     },
     {
+      "default": null,
+      "has_default_factory": false,
+      "name": "secrets",
+      "type": "list[DeclaredSecret] | None"
+    },
+    {
       "default": [],
       "has_default_factory": true,
       "name": "snippet_doc_roots",

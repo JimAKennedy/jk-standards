@@ -12,7 +12,7 @@ Status: current (2026-12-16)
 
 ## Task status
 
-- [ ] Task 1 — the `secrets:` declaration in `config.py` (R10)
+- [x] Task 1 — the `secrets:` declaration in `config.py` (R10)
 - [ ] Task 2 — the operator manifest loader and its template (R10)
 - [ ] Task 3 — `docs/secrets-standard.md`, the configuration docs, and the repo's own empty declaration (R9, R10)
 

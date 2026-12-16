@@ -512,3 +512,91 @@ def test_iter_docs_fails_open_and_reports_on_git_error(tmp_path, capsys, monkeyp
     out = capsys.readouterr().out
     assert "iter_docs: git tracking unreadable" in out
     assert "fail-open" in out
+
+
+# --- secrets: the per-repo declaration (secrets-hygiene M003/S01) ------------
+
+
+def _secrets_cfg(tmp_path, body: str):
+    write(tmp_path, "jk-standards.yaml", body)
+    return load_config(tmp_path)
+
+
+def test_secrets_absent_section_means_not_opted_in(tmp_path):
+    assert _secrets_cfg(tmp_path, "version: 1\n").secrets is None
+
+
+def test_secrets_empty_list_declares_an_empty_set(tmp_path):
+    assert _secrets_cfg(tmp_path, "secrets: []\n").secrets == []
+
+
+def test_secrets_entry_parses(tmp_path):
+    from jk_standards.config import DeclaredSecret
+
+    cfg = _secrets_cfg(
+        tmp_path,
+        "secrets:\n"
+        "  - name: ANTHROPIC_API_KEY\n"
+        "    stores: [dependabot, actions]\n"
+        "    max_age_days: 90\n"
+        "  - name: AZURE_CLIENT_ID\n"
+        "    stores: [actions]\n"
+        "    max_age_days: null\n",
+    )
+    assert cfg.secrets == [
+        DeclaredSecret("ANTHROPIC_API_KEY", ["dependabot", "actions"], 90),
+        DeclaredSecret("AZURE_CLIENT_ID", ["actions"], None),
+    ]
+
+
+def test_secret_stores_constant():
+    from jk_standards.config import SECRET_STORES
+
+    assert SECRET_STORES == ("actions", "dependabot")
+
+
+@pytest.mark.parametrize(
+    ("body", "fragment"),
+    [
+        ("secrets: {}\n", "must be a list"),
+        ("secrets: [FOO]\n", "must be a mapping"),
+        ("secrets:\n  - stores: [actions]\n    max_age_days: 1\n", "'name'"),
+        ("secrets:\n  - name: FOO\n    max_age_days: 1\n", "'stores'"),
+        ("secrets:\n  - name: FOO\n    stores: [actions]\n", "'max_age_days'"),
+        ("secrets:\n  - name: 1FOO\n    stores: [actions]\n    max_age_days: 1\n", "name"),
+        ("secrets:\n  - name: FOO-BAR\n    stores: [actions]\n    max_age_days: 1\n", "name"),
+        ("secrets:\n  - name: GITHUB_PAT\n    stores: [actions]\n    max_age_days: 1\n", "GITHUB_"),
+        ("secrets:\n  - name: FOO\n    stores: []\n    max_age_days: 1\n", "stores"),
+        ("secrets:\n  - name: FOO\n    stores: actions\n    max_age_days: 1\n", "stores"),
+        ("secrets:\n  - name: FOO\n    stores: [codespaces]\n    max_age_days: 1\n", "codespaces"),
+        (
+            "secrets:\n  - name: FOO\n    stores: [actions, actions]\n    max_age_days: 1\n",
+            "duplicate",
+        ),
+        (
+            "secrets:\n  - name: FOO\n    stores: [environment]\n    max_age_days: 1\n",
+            "not yet supported",
+        ),
+        (
+            "secrets:\n  - name: FOO\n    stores: [actions]\n    max_age_days: true\n",
+            "max_age_days",
+        ),
+        ("secrets:\n  - name: FOO\n    stores: [actions]\n    max_age_days: 1.5\n", "max_age_days"),
+        (
+            "secrets:\n  - name: FOO\n    stores: [actions]\n    max_age_days: '90'\n",
+            "max_age_days",
+        ),
+        ("secrets:\n  - name: FOO\n    stores: [actions]\n    max_age_days: 0\n", "max_age_days"),
+        ("secrets:\n  - name: FOO\n    stores: [actions]\n    max_age_days: -5\n", "max_age_days"),
+        (
+            "secrets:\n"
+            "  - name: FOO\n    stores: [actions]\n    max_age_days: 1\n"
+            "  - name: FOO\n    stores: [dependabot]\n    max_age_days: 1\n",
+            "declared twice",
+        ),
+    ],
+)
+def test_secrets_rejects_out_of_shape(tmp_path, body, fragment):
+    with pytest.raises(ConfigError, match=None) as exc:
+        _secrets_cfg(tmp_path, body)
+    assert fragment in str(exc.value)

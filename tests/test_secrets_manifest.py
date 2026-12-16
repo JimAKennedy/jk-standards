@@ -37,7 +37,7 @@ def test_manifest_path_prefers_flag_then_env_then_default(tmp_path):
     assert manifest_path(flag, env) == flag
     assert manifest_path(None, env) == tmp_path / "env.yaml"
     assert manifest_path(None, {}) == DEFAULT_MANIFEST
-    assert DEFAULT_MANIFEST == Path.home() / ".config" / "jk-standards" / "secrets.yaml"
+    assert Path.home() / ".config" / "jk-standards" / "secrets.yaml" == DEFAULT_MANIFEST
 
 
 def test_missing_manifest_loads_empty(tmp_path):

@@ -4,7 +4,7 @@ class: gated
 
 # Configuration reference
 
-Status: current (2026-12-07)
+Status: current (2026-12-16)
 
 All project-specific surface lives in one file, `jk-standards.yaml`, at the
 consuming repo's root (override with `--config`). Every key is optional; an
@@ -133,6 +133,11 @@ release_pins:                 # released versions tagged; pins resolve
     - MIGRATION-              # historical records keep their original pins
   untagged_versions:          # released without a tag; declared, not fixed
     - "0.2.0"                 # keeps the check a ratchet on future releases
+
+secrets:                      # secrets the workflows use (docs/secrets-standard.md)
+  - name: ANTHROPIC_API_KEY   # absent section ⇒ not opted in; [] ⇒ none used
+    stores: [actions, dependabot]   # from actions | dependabot
+    max_age_days: 90          # required; null = an identifier that never expires
 
 ledger:                       # delivery ledgers (docs/ledger-standard.md)
   roots:                      # trees searched for ledger.md (default below)
@@ -270,6 +275,22 @@ non-list `untagged_versions`, or a non-string entry within it, raises a config
 error surfaced as exit 2 — coercing `[0.7]` into `["0.7"]` would exempt a
 string no changelog heading ever produces, leaving the real gap unguarded. See
 the [checks reference](checks.md#release-pins) for the rules these fields tune.
+
+The `secrets` section is the repo's half of the owner record the
+[secrets standard](secrets-standard.md) requires for every long-lived secret: a
+list of the secrets its workflows use, each with a `name`, the `stores` that
+must hold it (`actions`, `dependabot`, or both) and a required `max_age_days`.
+`max_age_days` is a positive integer, or `null` for an identifier that is not
+a password and never expires (an OIDC client ID, say) — written explicitly so
+"never" is always a choice. An absent section means the repo has not opted in;
+`secrets: []` declares that its workflows use no secrets. Nothing is coerced: a
+non-list section, a non-mapping entry, a missing key, a name that is not a
+valid secret name or starts with GitHub's reserved `GITHUB_` prefix, a name
+declared twice, an empty, unknown or duplicated store, the not-yet-supported
+`environment` store, or an age that is not a positive integer or `null` raises
+a config error surfaced as exit 2. Where each value lives, and how it is
+checked and minted, is not written here: that is the operator's private
+manifest, described in the standard.
 
 The `ledger` section tunes the `ledger` check. `roots` lists the trees searched
 for `ledger.md` files (default `docs/plans`); a repo with no ledger under them

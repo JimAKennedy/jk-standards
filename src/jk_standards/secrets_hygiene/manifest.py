@@ -77,9 +77,7 @@ class Manifest:
 
     def entries_for(self, repo: str, name: str) -> list[ManifestEntry]:
         """Every entry that supplies ``name`` to ``repo`` (an owner/name slug)."""
-        return [
-            e for e in self.entries if e.name == name and (e.repos is None or repo in e.repos)
-        ]
+        return [e for e in self.entries if e.name == name and (e.repos is None or repo in e.repos)]
 
 
 def manifest_path(flag: Path | None, environ: Mapping[str, str] | None = None) -> Path:
@@ -206,9 +204,7 @@ def load_manifest(path: Path) -> Manifest:
                 f"(expected one of {', '.join(MINT_PROVIDERS)})"
             )
         entries.append(
-            ManifestEntry(
-                id=entry_id, name=name, keychain=ref, repos=repos, check=check, mint=mint
-            )
+            ManifestEntry(id=entry_id, name=name, keychain=ref, repos=repos, check=check, mint=mint)
         )
     return Manifest(
         path=path,

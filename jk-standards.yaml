@@ -168,6 +168,12 @@ release_pins:
     - MIGRATION-nfr-review.md
 # endregion:release-pins-config
 
+# The secrets this repo's workflows use (docs/secrets-standard.md). Empty
+# since secrets-hygiene M002: the skill evals authenticate through Anthropic
+# Workload Identity Federation, and skill-evals.yml's ANTHROPIC_API_KEY is a
+# workflow_call input its external callers supply, not a secret of this repo.
+secrets: []
+
 # LLM-judged skill evaluation (evals/harness; `make eval`). Thresholds start
 # generous with the ratchet time-boxed: revisit after two releases' score
 # distributions (decision recorded in docs/plans/skill-evals/M002-decisions.md).

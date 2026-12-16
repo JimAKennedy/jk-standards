@@ -29,6 +29,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`evals/harness/credentials.py`): an API key as before, or WIF with a
   fresh GitHub OIDC token per exchange. The workspace header is sent on
   the key path only.
+- **The secrets standard and the `secrets:` declaration**
+  (`docs/secrets-standard.md`, `src/jk_standards/config.py`;
+  secrets-hygiene M003):
+  - The standard sets the credential preference order (federation, then a
+    per-run token, then a long-lived secret).
+  - It defines the owner record every long-lived secret needs, and keeps
+    values off argv and out of logs and output.
+  - Rotation runs from the operator's machine, and both secret stores are
+    declared explicitly.
+  - `jk-standards.yaml` gains a validated `secrets:` list (`name`, `stores`,
+    `max_age_days`), and this repo declares an empty set.
+  - The operator's private manifest (`~/.config/jk-standards/secrets.yaml`)
+    holds keychain references, never values. Its loader is in
+    `src/jk_standards/secrets_hygiene/`, with a worked example at
+    `templates/secrets-manifest.yaml`.
 
 ### Changed
 

@@ -6,7 +6,7 @@ description: Every check the toolkit ships — rule, mechanism, and escape hatch
 
 import checksData from '../../../generated/checks.json';
 
-Status: current (2026-09-20)
+Status: current (2026-12-16)
 
 Each check is exposed as a CLI subcommand (`jk-standards <name>`), and the
 doc-facing ones also ship as pre-commit hooks. All checks emit
@@ -1032,3 +1032,72 @@ is skipped, not failed
 Escape hatch: a `skill-lint-ok: <reason>` marker on the offending line or
 the line immediately above suppresses exactly that finding
 [verified: test_checks::test_skill_lint_marker_exempts].
+
+## secrets-declared
+
+The [secrets standard](https://github.com/JimAKennedy/jk-standards/blob/main/docs/secrets-standard.md) asks each repository to declare the
+secrets its workflows use, with the stores that must hold each one and how
+old it may get, in the `secrets:` section of `jk-standards.yaml`. This check
+is the in-repo half of that record: a secret a workflow reads but the
+repository never declared is one nobody will rotate, and one missing from
+the Dependabot store fails only when Dependabot's next pull request runs.
+
+Every line of every workflow is scanned for `secrets.NAME` and the bracket
+forms `secrets['NAME']` and `secrets["NAME"]`; a name the `secrets:` section
+does not declare is flagged at its line
+[verified: test_secrets_declared::test_undeclared_reference_is_reported_at_its_line]
+[verified: test_secrets_declared::test_bracket_form_is_found],
+and a declared one passes
+[verified: test_secrets_declared::test_declared_reference_passes].
+`GITHUB_TOKEN` is always exempt
+[verified: test_secrets_declared::test_github_token_is_exempt], and a
+full-line YAML comment is skipped
+[verified: test_secrets_declared::test_commented_line_is_ignored]. An inline
+`#` is not, because inside a `run:` script it is a shell comment and the
+expression still expands.
+
+A reference reads a *repository* secret only when its workflow runs on a
+trigger of its own. A workflow reachable only through `workflow_call` reads
+what its caller passes, so its references are inputs
+[verified: test_secrets_declared::test_callee_input_is_not_a_repo_secret]
+until it gains another trigger
+[verified: test_secrets_declared::test_callee_with_another_trigger_uses_the_repo_secret]
+or a local caller (`uses: ./…`) invokes it with `secrets: inherit`, which
+hands it the repository's secrets again; that finding is reported on the
+callee's line and names the caller
+[verified: test_secrets_declared::test_inherit_makes_the_callee_input_a_repo_secret].
+With an explicit `secrets:` mapping that passes `secrets.Y` to the callee
+under another name, `Y` is checked in the caller's own file
+[verified: test_secrets_declared::test_explicit_mapping_is_checked_in_the_caller],
+and inherit chains resolve to a fixed point, so a cycle terminates
+[verified: test_secrets_declared::test_inherit_cycle_terminates].
+
+In a repository with `.github/dependabot.yml`, a secret read on
+`pull_request`, `pull_request_review` or `pull_request_review_comment` must
+also be declared for the `dependabot` store, because a Dependabot-triggered
+run sees only that store
+[verified: test_secrets_declared::test_pull_request_use_needs_the_dependabot_store]
+[verified: test_secrets_declared::test_both_stores_declared_passes]. That
+holds when the pull-request trigger reaches a callee through `inherit`
+[verified: test_secrets_declared::test_pull_request_reaches_a_callee_through_inherit],
+and it does not apply without a Dependabot config
+[verified: test_secrets_declared::test_without_dependabot_config_the_store_is_not_required]
+or to a `push`-only workflow
+[verified: test_secrets_declared::test_push_only_workflow_needs_no_dependabot_store].
+
+Two limits are stated rather than guessed at: a reusable workflow in another
+repository (`owner/repo/…@ref`) is not read, and Dependabot-triggered `push`
+runs — an unfiltered `on: push` firing on a Dependabot branch — are not
+covered. A repository with no `secrets:` section has not opted in and the
+check skips
+[verified: test_secrets_declared::test_absent_section_skips]; `secrets: []`
+declares that no workflow reads a secret.
+
+Escape hatch: a `# secrets-declared-ok: <reason>` marker on the flagged line
+itself suppresses that line's findings
+[verified: test_secrets_declared::test_marker_with_reason_suppresses_the_line]
+[verified: test_secrets_declared::test_marker_suppresses_the_dependabot_finding_too].
+The reason is required — a bare marker does not suppress
+[verified: test_secrets_declared::test_marker_without_reason_does_not_suppress]
+— and a marker on the line above does not count
+[verified: test_secrets_declared::test_marker_on_the_line_above_does_not_suppress].

@@ -4,7 +4,7 @@ class: gated
 
 # Architecture
 
-Status: current (2026-08-26)
+Status: current (2026-12-16)
 
 This document is jk-standards' own architecture document, written to the
 [architecture standard](docs/architecture-standard.md) this toolkit publishes.
@@ -120,10 +120,11 @@ listed as an invariant — those live in the prose above.
 | A reusable-workflow caller grants every scope its callee declares | `workflow-permissions` check |
 | A concurrency group is ref-scoped or a declared global lock | `workflow-concurrency` check |
 | Every released version is tagged, and every pin to this repo resolves | `release-pins` check |
+| Every secret a workflow reads is declared, with the Dependabot store where pull requests need it | `secrets-declared` check |
 | The test suite passes with coverage at or above the 80% floor | `test` + `coverage` CI jobs |
 | The whole conformance gate stays green on this repo | `dogfood` CI job (`jk-standards all`) / `scripts/verify.sh` |
 
-The first seventeen mechanisms are checks in this repository's own `CHECKS`
+The first eighteen mechanisms are checks in this repository's own `CHECKS`
 registry, run together by `jk-standards all` in the `dogfood` CI job and
 reproduced locally by `scripts/verify.sh`. The last two are CI jobs defined in
 `.github/workflows/ci.yml`. The two `boundaries` rules are configured in

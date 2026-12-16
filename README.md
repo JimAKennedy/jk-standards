@@ -53,6 +53,7 @@ and the CI graph rather than the prose:
 | release-pins | Every `## [X.Y.Z]` changelog heading has a matching tag, and every adoption pin naming this repo resolves — so documented install instructions cannot rot into dangling refs |
 | ledger | Delivery ledgers conform to the [ledger standard](docs/ledger-standard.md): IDs well-formed and unique, statuses from the declared vocabulary, dependencies resolvable, every slice carrying a definition of done and validation tokens the repo declares, and a `done` slice proving it — checked boxes, an evidence file on disk, closed rows — and a single-token `Source:` resolving to a real path — with a `<!-- ledger-ok: <reason> -->` escape hatch |
 | skill-lint | Every `skills/<name>/SKILL.md` parses front-matter whose `name` matches its directory, carries "Use when" trigger phrasing, references only script assets that exist beside it, and ships its `.sh` scripts executable — with a `skill-lint-ok: <reason>` escape hatch |
+| secrets-declared | Every `secrets.X` a workflow reads is declared in `jk-standards.yaml`'s `secrets:` section, resolving `secrets: inherit` through local reusable workflows; in a repo with Dependabot, a secret read on pull requests must also be declared for the Dependabot store — with a `# secrets-declared-ok: <reason>` escape hatch on the flagged line ([secrets standard](docs/secrets-standard.md)) |
 
 ### 2. Pre-commit hooks (`.pre-commit-hooks.yaml`)
 

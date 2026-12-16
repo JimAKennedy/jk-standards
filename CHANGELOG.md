@@ -44,6 +44,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
     holds keychain references, never values. Its loader is in
     `src/jk_standards/secrets_hygiene/`, with a worked example at
     `templates/secrets-manifest.yaml`.
+- **`secrets-declared` check** (`src/jk_standards/checks/secrets_declared.py`;
+  secrets-hygiene M003): fails on a `secrets.X` a workflow reads that
+  `jk-standards.yaml`'s `secrets:` section does not declare. It resolves
+  `secrets: inherit` through local reusable workflows, and treats a
+  `workflow_call`-only callee's inputs as inputs. In a repo with Dependabot,
+  a secret read on pull requests must also be declared for the Dependabot
+  store. The escape hatch is `# secrets-declared-ok: <reason>` on the
+  flagged line, and the check is shipped as a pre-commit hook. Repos without
+  a `secrets:` section skip it.
 
 ### Changed
 

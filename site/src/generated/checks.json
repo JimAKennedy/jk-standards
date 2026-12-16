@@ -86,6 +86,12 @@
     },
     {
       "is_static": true,
+      "name": "secrets-declared",
+      "source_file": "src/jk_standards/checks/secrets_declared.py",
+      "summary": "secrets-declared: every secret a workflow uses is declared in jk-standards.yaml."
+    },
+    {
+      "is_static": true,
       "name": "skill-lint",
       "source_file": "src/jk_standards/checks/skill_lint.py",
       "summary": "skill-lint: every skill directory is internally consistent."

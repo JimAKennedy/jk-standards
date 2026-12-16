@@ -139,3 +139,13 @@ correctable at the design approval):
   misspelt `keychian:` would otherwise silently leave an entry without a
   value source. Strict rejection follows `config.py`'s "reject, never
   coerce" rule.
+
+## 2026-12-16 — executing M003/S02
+
+- **Decision (judgment call, Task 1):** a callee's effective events come
+  only from callers that pass `secrets: inherit`, not from every local
+  caller as design item 5 in the plan said. — **Why:** under an explicit
+  mapping, the callee's references read the values the caller passes, and
+  the caller's own `secrets.Y` is already checked under the caller's
+  triggers. Propagating events on every call would report one secret twice,
+  and on the wrong line.

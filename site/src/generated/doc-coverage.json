@@ -591,6 +591,30 @@
     },
     {
       "documented": true,
+      "file": "src/jk_standards/checks/secrets_declared.py",
+      "kind": "function",
+      "lineno": 142,
+      "name": "run",
+      "signals": {
+        "docstring": false,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/checks/secrets_declared.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "secrets_declared",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
       "file": "src/jk_standards/checks/skill_lint.py",
       "kind": "function",
       "lineno": 70,

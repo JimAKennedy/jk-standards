@@ -12,7 +12,7 @@ Status: current (2026-12-16)
 
 ## Task status
 
-- [ ] Task 1 — the `secrets_declared` check module
+- [x] Task 1 — the `secrets_declared` check module
 - [ ] Task 2 — register the check: hook, docs, fixtures, standard section
 
 ## Definition of Done

@@ -14,24 +14,24 @@ Status: current (2026-12-16)
 
 - [x] Task 1 — the `secrets:` declaration in `config.py` (R10)
 - [x] Task 2 — the operator manifest loader and its template (R10)
-- [ ] Task 3 — `docs/secrets-standard.md`, the configuration docs, and the repo's own empty declaration (R9, R10)
+- [x] Task 3 — `docs/secrets-standard.md`, the configuration docs, and the repo's own empty declaration (R9, R10)
 
 ## Definition of Done
 
 Copied from the ledger:
 
-- [ ] `docs/secrets-standard.md` (`class: gated`) states the credential
+- [x] `docs/secrets-standard.md` (`class: gated`) states the credential
       preference order, the owner-record fields, the
       never-on-argv/logs/output rule, rotation from the operator's machine,
       explicit declaration of both stores, and writing federation rules from
       observed claims. It cites the M001 diagnostic and the M002 runbook.
-- [ ] `jk-standards.yaml` accepts a `secrets:` section (name, stores,
+- [x] `jk-standards.yaml` accepts a `secrets:` section (name, stores,
       maximum age), validated in `config.py` and present in the emitted
       config schema
-- [ ] The operator manifest schema (keychain reference, check provider,
+- [x] The operator manifest schema (keychain reference, check provider,
       mint provider, repos root) is documented, with
       `templates/secrets-manifest.yaml` as the worked example
-- [ ] jk-standards declares its own secrets, an empty set after M002
+- [x] jk-standards declares its own secrets, an empty set after M002
 
 ## Validation
 

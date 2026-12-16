@@ -160,27 +160,27 @@ repo can run a check that fails when a workflow uses a secret its
 **Plan:** M003-S01-plan.md
 **Validation:** format, unit, emit-fresh, discipline, gate
 **Evidence:** evidence/M003-S01.md
-**Status:** open
+**Status:** done
 
 **Definition of Done**
 
-- [ ] `docs/secrets-standard.md` (`class: gated`) states the credential
+- [x] `docs/secrets-standard.md` (`class: gated`) states the credential
       preference order, the owner-record fields, the
       never-on-argv/logs/output rule, rotation from the operator's machine,
       explicit declaration of both stores, and writing federation rules from
       observed claims. It cites the M001 diagnostic and the M002 runbook.
-- [ ] `jk-standards.yaml` accepts a `secrets:` section (name, stores,
+- [x] `jk-standards.yaml` accepts a `secrets:` section (name, stores,
       maximum age), validated in `config.py` and present in the emitted
       config schema
-- [ ] The operator manifest schema (keychain reference, check provider,
+- [x] The operator manifest schema (keychain reference, check provider,
       mint provider, repos root) is documented, with
       `templates/secrets-manifest.yaml` as the worked example
-- [ ] jk-standards declares its own secrets, an empty set after M002
+- [x] jk-standards declares its own secrets, an empty set after M002
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| R9 | The secrets-hygiene standard document | `docs/secrets-standard.md` | `doc-taxonomy`, `status-prose` and `doc-drift` green over the new doc | `open` |
-| R10 | The manifest: names never values; backend reference, targets, maximum age, check and mint providers. Per D2 it lives at `~/.config/jk-standards/secrets.yaml` with a flag/env override. Per A2 the per-repo targets come from each repo's `jk-standards.yaml` declarations, so the manifest carries only value-level data | `src/jk_standards/config.py`, `templates/secrets-manifest.yaml`, `docs/` | pytest cases for declaration and manifest parsing; `emit-fresh` green | `open` |
+| R9 | The secrets-hygiene standard document | `docs/secrets-standard.md` | `doc-taxonomy`, `status-prose` and `doc-drift` green over the new doc | `done` |
+| R10 | The manifest: names never values; backend reference, targets, maximum age, check and mint providers. Per D2 it lives at `~/.config/jk-standards/secrets.yaml` with a flag/env override. Per A2 the per-repo targets come from each repo's `jk-standards.yaml` declarations, so the manifest carries only value-level data | `src/jk_standards/config.py`, `templates/secrets-manifest.yaml`, `docs/` | pytest cases for declaration and manifest parsing; `emit-fresh` green | `done` |
 
 ### Slice M003/S02 — The declared-secrets check
 

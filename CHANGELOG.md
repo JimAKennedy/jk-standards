@@ -73,6 +73,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   observed to carry `WorkloadIdentityCredentials`. The previous floor was
   0.40.
 
+### Fixed
+
+- **generated-freshness sees drift in every doc a shared generator writes**
+  (`src/jk_standards/checks/generated_freshness.py`; closes
+  [#153](https://github.com/JimAKennedy/jk-standards/issues/153)): when two
+  entries shared a command, drift in the second doc passed unreported and the
+  check left the working tree modified. Every configured doc is now
+  snapshotted before any generator runs and restored after each one, and a
+  shared command runs once.
+
 ## [0.19.0] - 2026-09-20
 
 ### Changed

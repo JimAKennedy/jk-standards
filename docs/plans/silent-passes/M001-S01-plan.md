@@ -12,18 +12,18 @@ Status: current (2026-12-24)
 
 ## Task status
 
-- [ ] Task 1 — snapshot, group by command, restore
+- [x] Task 1 — snapshot, group by command, restore
 
 ## Definition of Done
 
 Copied from the ledger:
 
-- [ ] With two docs written by one command, drift in either one is
+- [x] With two docs written by one command, drift in either one is
       reported, whichever is listed first
-- [ ] Every configured doc has its original content after the check,
+- [x] Every configured doc has its original content after the check,
       whether the check passes, finds drift or a generator fails
-- [ ] Each distinct command runs once per check
-- [ ] The module docstring and the checks reference describe what is
+- [x] Each distinct command runs once per check
+- [x] The module docstring and the checks reference describe what is
       restored: the configured docs, not other files a generator writes
 
 ## Validation

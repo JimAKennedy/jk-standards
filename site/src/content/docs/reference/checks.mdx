@@ -6,7 +6,7 @@ description: Every check the toolkit ships — rule, mechanism, and escape hatch
 
 import checksData from '../../../generated/checks.json';
 
-Status: current (2026-12-16)
+Status: current (2026-12-24)
 
 Each check is exposed as a CLI subcommand (`jk-standards <name>`), and the
 doc-facing ones also ship as pre-commit hooks. All checks emit
@@ -158,11 +158,23 @@ test files, `filestem::test_name` for pytest.
 
 ## generated-freshness
 
-For each configured (doc, command) pair the check snapshots the tracked
-content, runs the generator, diffs, and restores the snapshot — a stale doc
-is flagged and the working tree is left untouched
+The check snapshots every configured doc, runs each distinct generator
+command once, compares the docs that name it, and restores the snapshots — a
+stale doc is flagged and the configured docs are left as they were
 [verified: test_checks::test_stale_generated_doc_flagged_and_restored]; a
 fresh doc passes [verified: test_checks::test_fresh_generated_doc_passes].
+
+Entries may share a command that writes several docs. Drift in any one of
+them is reported
+[verified: test_checks::test_generated_docs_sharing_a_command_each_report_drift],
+and the command runs once
+[verified: test_checks::test_generated_shared_command_runs_once]. The docs are
+restored when a generator fails
+[verified: test_checks::test_failing_generator_restores_every_doc_and_reports_each]
+or is interrupted
+[verified: test_checks::test_interrupted_generator_restores_every_doc] too.
+Only the configured docs are restored: any other file a generator writes is
+left as the generator wrote it, so list every doc it produces.
 
 ## doc-drift
 

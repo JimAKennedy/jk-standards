@@ -26,31 +26,31 @@ what.
 **Plan:** M001-S01-plan.md
 **Validation:** format, unit, discipline, gate
 **Evidence:** evidence/M001-S01.md
-**Status:** in-progress
+**Status:** done
 
 **Definition of Done**
 
-- [ ] With two docs written by one command, drift in either one is
+- [x] With two docs written by one command, drift in either one is
       reported, whichever is listed first
-- [ ] Every configured doc has its original content after the check,
+- [x] Every configured doc has its original content after the check,
       whether the check passes, finds drift or a generator fails
-- [ ] Each distinct command runs once per check
-- [ ] The module docstring and the checks reference describe what is
+- [x] Each distinct command runs once per check
+- [x] The module docstring and the checks reference describe what is
       restored: the configured docs, not other files a generator writes
 
 | ID | Issue | Item | Lands in | Verification | Status |
 |---|---|---|---|---|---|
-| G1 | #153 | Drift in a second doc sharing a generator passes unreported, because its snapshot is taken after the first entry regenerated it | `src/jk_standards/checks/generated_freshness.py` | pytest case with two docs on one command, each stale in turn | `open` |
-| G2 | #153 | The check leaves the working tree modified; all configured docs are snapshotted before any command and restored after each, including on failure | `src/jk_standards/checks/generated_freshness.py` | pytest cases comparing file bytes before and after the pass, drift and generator-failure paths | `open` |
-| G3 | #153 | Entries that share a command run it once | `src/jk_standards/checks/generated_freshness.py` | pytest case counting generator runs | `open` |
-| G4 | assess | The docs state the restore guarantee and its limit | `docs/checks.md`, `site/src/content/docs/reference/checks.mdx` | `doc-drift` green over the change | `open` |
+| G1 | #153 | Drift in a second doc sharing a generator passes unreported, because its snapshot is taken after the first entry regenerated it | `src/jk_standards/checks/generated_freshness.py` | pytest case with two docs on one command, each stale in turn | `done` |
+| G2 | #153 | The check leaves the working tree modified; all configured docs are snapshotted before any command and restored after each, including on failure | `src/jk_standards/checks/generated_freshness.py` | pytest cases comparing file bytes before and after the pass, drift and generator-failure paths | `done` |
+| G3 | #153 | Entries that share a command run it once | `src/jk_standards/checks/generated_freshness.py` | pytest case counting generator runs | `done` |
+| G4 | assess | The docs state the restore guarantee and its limit | `docs/checks.md`, `site/src/content/docs/reference/checks.mdx` | `doc-drift` green over the change | `done` |
 
 ### Slice M001/S02 — Doc roots that are files, or missing
 
 **Plan:** M001-S02-plan.md
 **Validation:** format, unit, emit-fresh, discipline, gate
 **Evidence:** evidence/M001-S02.md
-**Status:** open
+**Status:** in-progress
 
 **Definition of Done**
 

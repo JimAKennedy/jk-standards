@@ -4,6 +4,8 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from jk_standards.checks import (
     action_pinning,
     behavioral_claims,
@@ -377,6 +379,85 @@ def test_fresh_generated_doc_passes(tmp_path):
     write(tmp_path, "docs/gen.md", "fresh\n")
     cfg = Config(generated=[GeneratedDoc("docs/gen.md", "printf 'fresh\\n' > docs/gen.md")])
     assert generated_freshness.run(tmp_path, cfg) == 0
+
+
+def shared_generator(tmp_path, a: str, b: str, command: str | None = None) -> Config:
+    """Two generated docs written by one command, which also logs each run."""
+    write(tmp_path, "a.md", a)
+    write(tmp_path, "b.md", b)
+    command = command or "echo new > a.md; echo new > b.md; echo run >> runs.log"
+    return Config(generated=[GeneratedDoc("a.md", command), GeneratedDoc("b.md", command)])
+
+
+def generated_bytes(root) -> dict[str, bytes | None]:
+    paths = {name: root / name for name in ("a.md", "b.md")}
+    return {name: p.read_bytes() if p.exists() else None for name, p in paths.items()}
+
+
+@pytest.mark.parametrize("stale", ["a.md", "b.md"])
+def test_generated_docs_sharing_a_command_each_report_drift(tmp_path, capsys, stale):
+    """#153: the second doc's drift was compared with its own regenerated text."""
+    cfg = shared_generator(
+        tmp_path, *("old\n" if n == stale else "new\n" for n in ("a.md", "b.md"))
+    )
+    before = generated_bytes(tmp_path)
+
+    assert generated_freshness.run(tmp_path, cfg) == 1
+    assert f"file={stale}," in capsys.readouterr().err
+    assert generated_bytes(tmp_path) == before
+
+
+def test_generated_shared_command_runs_once(tmp_path):
+    cfg = shared_generator(tmp_path, "new\n", "new\n")
+    assert generated_freshness.run(tmp_path, cfg) == 0
+    assert (tmp_path / "runs.log").read_text().splitlines() == ["run"]
+
+
+def test_failing_generator_restores_every_doc_and_reports_each(tmp_path, capsys):
+    cfg = shared_generator(tmp_path, "one\n", "two\n", "echo x > a.md; echo x > b.md; exit 3")
+    before = generated_bytes(tmp_path)
+
+    assert generated_freshness.run(tmp_path, cfg) == 2
+    assert capsys.readouterr().err.count("generator failed") == 2
+    assert generated_bytes(tmp_path) == before
+
+
+def test_generator_that_writes_another_entrys_doc_does_not_hide_its_drift(tmp_path, capsys):
+    """Different commands, same overlap: the first one regenerates the second's doc."""
+    cfg = shared_generator(tmp_path, "new\n", "old\n")
+    cfg.generated[1] = GeneratedDoc("b.md", "echo new > b.md")
+
+    assert generated_freshness.run(tmp_path, cfg) == 1
+    assert "file=b.md," in capsys.readouterr().err
+    assert (tmp_path / "b.md").read_text() == "old\n"
+
+
+def test_missing_generated_doc_is_reported_and_stays_missing(tmp_path, capsys):
+    cfg = shared_generator(tmp_path, "new\n", "new\n")
+    (tmp_path / "b.md").unlink()
+
+    assert generated_freshness.run(tmp_path, cfg) == 1
+    assert "generated doc missing" in capsys.readouterr().err
+    assert generated_bytes(tmp_path) == {"a.md": b"new\n", "b.md": None}
+
+
+def test_generator_that_deletes_its_doc_is_drift(tmp_path):
+    cfg = shared_generator(tmp_path, "a\n", "b\n", "rm a.md; echo b > b.md")
+    assert generated_freshness.run(tmp_path, cfg) == 1
+    assert generated_bytes(tmp_path) == {"a.md": b"a\n", "b.md": b"b\n"}
+
+
+def test_interrupted_generator_restores_every_doc(tmp_path, monkeypatch):
+    cfg = shared_generator(tmp_path, "one\n", "two\n")
+
+    def interrupted(*args, **kwargs):
+        (tmp_path / "a.md").write_text("half")
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(generated_freshness.subprocess, "run", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        generated_freshness.run(tmp_path, cfg)
+    assert generated_bytes(tmp_path) == {"a.md": b"one\n", "b.md": b"two\n"}
 
 
 # --- snippet-regions --------------------------------------------------------

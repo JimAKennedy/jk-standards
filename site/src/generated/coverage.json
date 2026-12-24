@@ -53,8 +53,8 @@
       "percent_covered": 78.9
     },
     "src/jk_standards/checks/generated_freshness.py": {
-      "missing_lines": 9,
-      "percent_covered": 72.09
+      "missing_lines": 3,
+      "percent_covered": 93.15
     },
     "src/jk_standards/checks/import_cycle.py": {
       "missing_lines": 5,
@@ -163,9 +163,9 @@
   },
   "toolkit_version": "0.19.0",
   "totals": {
-    "covered_lines": 3332,
-    "missing_lines": 297,
-    "num_statements": 3629,
-    "percent_covered": 90.28
+    "covered_lines": 3354,
+    "missing_lines": 291,
+    "num_statements": 3645,
+    "percent_covered": 90.47
   }
 }

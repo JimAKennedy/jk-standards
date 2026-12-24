@@ -365,7 +365,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/generated_freshness.py",
       "kind": "function",
-      "lineno": 19,
+      "lineno": 39,
       "name": "run",
       "signals": {
         "docstring": false,

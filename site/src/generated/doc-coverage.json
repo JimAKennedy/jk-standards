@@ -749,7 +749,7 @@
       "documented": true,
       "file": "src/jk_standards/cli.py",
       "kind": "function",
-      "lineno": 63,
+      "lineno": 66,
       "name": "main",
       "signals": {
         "docstring": false,
@@ -1401,6 +1401,30 @@
       "name": "list_secrets",
       "signals": {
         "docstring": false,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/cli.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "cli",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/cli.py",
+      "kind": "function",
+      "lineno": 108,
+      "name": "main",
+      "signals": {
+        "docstring": true,
         "drift": true,
         "mention": true
       }

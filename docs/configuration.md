@@ -4,7 +4,7 @@ class: gated
 
 # Configuration reference
 
-Status: current (2026-12-16)
+Status: current (2026-12-24)
 
 All project-specific surface lives in one file, `jk-standards.yaml`, at the
 consuming repo's root (override with `--config`). Every key is optional; an
@@ -340,6 +340,12 @@ jk-standards install-commands [vX.Y.Z|latest] [--dest DIR] [--force|--check]
 jk-standards oidc-claims    # decode a GitHub Actions OIDC token (raw JWT
                             # or token-endpoint JSON) from stdin and print
                             # its claims only; exit 1 = no token issued
+jk-standards secrets audit [--manifest PATH] [--repos-root DIR] [--owner LOGIN] [--json]
+                            # compare every local clone's secrets: section
+                            # and the operator manifest with what GitHub
+                            # holds, through gh; names and dates only.
+                            # exit 1 = findings, 2 = could not run, or some
+                            # repo could not be read
 ```
 
 `--update-baseline` and `--allow-regression` are check flags, not emit verbs:

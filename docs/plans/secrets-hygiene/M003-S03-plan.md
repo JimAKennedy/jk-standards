@@ -14,7 +14,7 @@ Status: current (2026-12-24)
 
 - [x] Task 1 — discovery and the `gh` metadata adapter
 - [x] Task 2 — the audit engine: stale, missing, unmanaged, orphaned
-- [ ] Task 3 — the `secrets audit` CLI verb and its docs
+- [x] Task 3 — the `secrets audit` CLI verb and its docs
 - [ ] Task 4 — the live run over `~/dev`
 
 ## Definition of Done

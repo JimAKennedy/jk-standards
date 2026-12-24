@@ -169,3 +169,6 @@ correctable at the design approval):
   load does not repeat the loader's message. — **Why:** that message can
   quote the file, and the standard's §3 forbids output that could repeat a
   value.
+- **Decision (judgment call, Task 3):** finding no repositories exits 2. —
+  **Why:** a mistyped owner or repos root would otherwise look like a clean
+  audit.

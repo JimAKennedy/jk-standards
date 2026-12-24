@@ -4,12 +4,16 @@ Everything runs against a fake runner or a fake `gh`: no test reaches the
 network, and the argv assertions pin that the adapter only ever reads metadata.
 """
 
+import json
+import re
 import subprocess
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
+from jk_standards.cli import main
+from jk_standards.secrets_hygiene import cli as secrets_cli
 from jk_standards.secrets_hygiene.audit import audit
 from jk_standards.secrets_hygiene.discovery import Checkout, discover, github_slug
 from jk_standards.secrets_hygiene.gh import GhCli, GhError, SecretMeta
@@ -409,3 +413,152 @@ def test_audit_ambiguous_manifest_raises_before_any_gh_call(tmp_path):
     with pytest.raises(ManifestError, match="KEY"):
         audit([repo], manifest(KEY_ENTRY, ("other", "KEY", ["o/r"])), gh, NOW)
     assert gh.calls == []
+
+
+# --- the CLI verb ------------------------------------------------------------
+
+
+@pytest.fixture
+def cli(tmp_path, monkeypatch):
+    """Run `jk-standards secrets audit` over a fake `gh` and fixed checkouts."""
+    monkeypatch.setenv("JK_SECRETS_MANIFEST", str(tmp_path / "absent.yaml"))
+    monkeypatch.setattr(secrets_cli, "_now", lambda: NOW)
+    owners: list[str] = []
+
+    def run(gh, checkouts, *args, root=True):
+        def fake_discover(repos_root, owner):
+            owners.append(owner)
+            return checkouts
+
+        monkeypatch.setattr(secrets_cli, "GhCli", lambda: gh)
+        monkeypatch.setattr(secrets_cli, "discover", fake_discover)
+        root_args = ["--repos-root", str(tmp_path)] if root else []
+        return main(["secrets", "audit", *root_args, *args])
+
+    run.owners = owners
+    return run
+
+
+MANIFEST_YAML = "secrets:\n  - {id: key, name: KEY, keychain: {service: s, account: a}}\n"
+
+
+def test_cli_clean_exits_0(cli, tmp_path, capsys):
+    path = tmp_path / "m.yaml"
+    path.write_text(MANIFEST_YAML, encoding="utf-8")
+    repo = checkout(tmp_path, "r", declares(("KEY", "[actions]", 90)))
+    gh = FakeGh({("o/r", "actions"): {"KEY": 5}})
+
+    assert cli(gh, [repo], "--manifest", str(path)) == 0
+    out = capsys.readouterr().out
+    assert re.search(r"^o/r +actions +KEY +2026-12-19 +5d$", out, re.M)
+    assert "0 finding(s)" in out
+
+
+def test_cli_findings_exit_1(cli, tmp_path, capsys):
+    gh = FakeGh({("o/r", "actions"): {"KEY": 100}})
+
+    assert cli(gh, [checkout(tmp_path, "r")]) == 1
+    out = capsys.readouterr().out
+    assert re.search(r"^stale +o/r +actions +KEY +100 days old, maximum 90$", out, re.M)
+    assert re.search(r"^unmanaged +o/r +actions +KEY +undeclared$", out, re.M)
+    assert "2 finding(s): 1 stale, 0 missing, 1 unmanaged, 0 orphaned" in out
+
+
+def test_cli_incomplete_exits_2(cli, tmp_path, capsys):
+    assert cli(FakeGh(unreadable=["o/r"]), [checkout(tmp_path, "r")]) == 2
+    captured = capsys.readouterr()
+    assert "o/r: could not be read" in captured.out
+    assert "incomplete" in captured.err
+
+
+def test_cli_json(cli, tmp_path, capsys):
+    gh = FakeGh({("o/r", "actions"): {"KEY": 100}})
+
+    assert cli(gh, [checkout(tmp_path, "r")], "--json") == 1
+    data = json.loads(capsys.readouterr().out)
+    assert data["inventory"] == [
+        {
+            "repo": "o/r",
+            "store": "actions",
+            "name": "KEY",
+            "updated_at": "2026-09-15T12:00:00+00:00",
+            "age_days": 100,
+        }
+    ]
+    assert [f["kind"] for f in data["findings"]] == ["stale", "unmanaged"]
+    assert data["counts"] == {"stale": 1, "missing": 0, "unmanaged": 1, "orphaned": 0}
+    assert (data["notes"], data["incomplete"]) == ([], False)
+
+
+def test_cli_without_a_repos_root_exits_2(cli, capsys):
+    gh = FakeGh()
+    assert cli(gh, [], root=False) == 2
+    assert "--repos-root" in capsys.readouterr().err
+    assert gh.calls == []
+
+
+def test_cli_nonexistent_repos_root_exits_2(cli, tmp_path, capsys):
+    assert cli(FakeGh(), [], "--repos-root", str(tmp_path / "nope"), root=False) == 2
+    assert "not a directory" in capsys.readouterr().err
+
+
+def test_cli_no_repos_found_exits_2(cli, capsys):
+    """A mistyped owner or root must not look like a clean audit."""
+    assert cli(FakeGh(), []) == 2
+    assert "no repositories" in capsys.readouterr().err
+
+
+def test_cli_manifest_error_exits_2(cli, tmp_path, capsys):
+    path = tmp_path / "m.yaml"
+    path.write_text("version: 9\n", encoding="utf-8")
+    assert cli(FakeGh(), [checkout(tmp_path, "r")], "--manifest", str(path)) == 2
+    assert "version" in capsys.readouterr().err
+
+
+def test_cli_gh_failure_exits_2(cli, tmp_path, monkeypatch, capsys):
+    gh = FakeGh()
+
+    def signed_out():
+        raise GhError("gh api: not logged in")
+
+    monkeypatch.setattr(gh, "login", signed_out)
+    assert cli(gh, [checkout(tmp_path, "r")]) == 2
+    assert "not logged in" in capsys.readouterr().err
+
+
+def test_cli_owner_and_root_resolution(cli, tmp_path):
+    path = tmp_path / "m.yaml"
+    path.write_text(f"owner: from-manifest\nrepos_root: {tmp_path}\n", encoding="utf-8")
+    repo = checkout(tmp_path, "r")
+
+    cli(FakeGh(), [repo], "--manifest", str(path), "--owner", "from-flag", root=False)
+    cli(FakeGh(), [repo], "--manifest", str(path), root=False)
+    cli(FakeGh(), [repo])
+    assert cli.owners == ["from-flag", "from-manifest", "o"]
+
+
+def test_cli_prints_only_names_stores_dates_and_labels(cli, tmp_path, capsys):
+    """Every printed line matches a known shape, so nothing else can slip out."""
+    repos = [
+        checkout(tmp_path, "r", declares(("SENTINEL_A", "[actions, dependabot]", 1))),
+        checkout(tmp_path, "old"),
+    ]
+    gh = FakeGh({("o/r", "actions"): {"SENTINEL_A": 9, "SENTINEL_B": 9}}, archived=["o/old"])
+
+    assert cli(gh, repos) == 1
+    captured = capsys.readouterr()
+    row = r"o/r +(actions|dependabot) +SENTINEL_[AB]"
+    details = (
+        r"(\d+ days old, maximum \d+|undeclared|no manifest entry|declared but not in the store)"
+    )
+    shapes = [
+        r"",
+        r"repo +store +name +updated +age",
+        rf"{row} +\d{{4}}-\d\d-\d\d +\d+d",
+        rf"(stale|missing|unmanaged) +{row} +{details}",
+        r"note: o/old: archived — skipped",
+        r"secrets audit: 2 repo\(s\), 2 stored secret\(s\), \d+ finding\(s\): [\w ,]+",
+    ]
+    for line in captured.out.splitlines():
+        assert any(re.fullmatch(s, line) for s in shapes), line
+    assert captured.err == ""

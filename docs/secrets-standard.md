@@ -4,7 +4,7 @@ class: gated
 
 # Secrets standard
 
-Status: current (2026-12-16)
+Status: current (2026-12-24)
 
 This standard says how a repository and its operator handle the credentials
 CI needs: which kind of credential to prefer, what every long-lived secret
@@ -159,5 +159,20 @@ and name are a configuration error. The worked example is
   declared for the Dependabot store.
 - **On the operator's machine:** `jk-standards secrets audit`
   (secrets-hygiene M003/S03) compares every local clone's declarations and
-  the manifest against what GitHub actually holds. It reports stale,
-  missing, unmanaged and orphaned secrets, and it reads metadata only.
+  the manifest against what GitHub actually holds. It reads metadata only,
+  through the operator's own `gh` sign-in, and reports:
+
+| Finding | Meaning |
+|---|---|
+| stale | older than its maximum age: the declared `max_age_days`, or the manifest's `default_max_age_days` when the repository does not declare the name |
+| missing | declared for a store that does not hold it |
+| unmanaged | stored but not declared for that store, or declared with no manifest entry that supplies it |
+| orphaned | a manifest entry that no audited repository holds or declares |
+
+`audit` covers the repositories of one owner that are cloned directly under
+the repos root. It reads each declaration from the clone's working tree, so
+a clone that is behind its remote is judged by what it has checked out.
+Archived repositories are skipped with a note. The exit code is 0 when
+clean and 1 when there are findings. It is 2 when the audit could not run,
+or when a repository or its configuration could not be read, even if other
+repositories have findings.

@@ -53,6 +53,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   store. The escape hatch is `# secrets-declared-ok: <reason>` on the
   flagged line, and the check is shipped as a pre-commit hook. Repos without
   a `secrets:` section skip it.
+- **`jk-standards secrets audit`** (`src/jk_standards/secrets_hygiene/`;
+  secrets-hygiene M003): compares the `secrets:` declaration of every repo
+  cloned under a directory, and the operator's manifest, with what GitHub
+  holds. It reports stale, missing, unmanaged and orphaned secrets as text
+  or `--json`, reads names and dates only, and exits 2 rather than 0 or 1
+  when a repo could not be read.
 
 ### Changed
 

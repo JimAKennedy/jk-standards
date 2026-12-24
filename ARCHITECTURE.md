@@ -4,7 +4,7 @@ class: gated
 
 # Architecture
 
-Status: current (2026-12-16)
+Status: current (2026-12-24)
 
 This document is jk-standards' own architecture document, written to the
 [architecture standard](docs/architecture-standard.md) this toolkit publishes.
@@ -22,9 +22,13 @@ The toolkit is a pure-Python package under `src/jk_standards/` plus an Astro
 site under `site/`. The parts a reader reasons about in isolation:
 
 - **CLI** (`src/jk_standards/cli.py`) — parses argv, loads config, and
-  dispatches to a check, an emitter, the skills installer, or the
-  `oidc-claims` decoder (`src/jk_standards/oidc_claims.py`), which prints a
-  GitHub OIDC token's claims and never the token.
+  dispatches to a check, an emitter, the skills installer, the `oidc-claims`
+  decoder (`src/jk_standards/oidc_claims.py`), which prints a GitHub OIDC
+  token's claims and never the token, or the `secrets` verb.
+- **Secrets tooling** (`src/jk_standards/secrets_hygiene/`) — the operator-side
+  half of the [secrets standard](docs/secrets-standard.md): the private
+  manifest, discovery of local clones, a `gh` adapter that can only read
+  metadata, and the `secrets audit` engine. No check imports it.
 - **Check registry** (`src/jk_standards/checks/`) — each module exposes
   `run(root, cfg) -> int` returning a violation count; `CHECKS` and
   `STATIC_CHECKS` in `checks/__init__.py` are the registry the CLI and emitters

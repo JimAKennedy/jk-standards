@@ -15,7 +15,7 @@ Status: current (2026-12-24)
 - [x] Task 1 — discovery and the `gh` metadata adapter
 - [x] Task 2 — the audit engine: stale, missing, unmanaged, orphaned
 - [x] Task 3 — the `secrets audit` CLI verb and its docs
-- [ ] Task 4 — the live run over `~/dev`
+- [x] Task 4 — the live run over `~/dev`
 
 ## Definition of Done
 
@@ -29,7 +29,7 @@ Copied from the ledger:
       0, 1 or 2
 - [x] Tests run against a fake `gh` adapter, and no code path reads a
       secret value
-- [ ] A real run over the operator's repos root reproduces the 2026-12-07
+- [x] A real run over the operator's repos root reproduces the 2026-12-07
       inventory and flags the stale Anthropic keys in `agentic-java-demo`
       and `DrumGenerator` (output recorded)
 

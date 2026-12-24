@@ -213,7 +213,7 @@ repo can run a check that fails when a workflow uses a secret its
 **Depends:** M003/S01
 **Validation:** format, unit, discipline, gate, live
 **Evidence:** evidence/M003-S03.md
-**Status:** in-progress
+**Status:** done
 
 **Definition of Done**
 
@@ -225,13 +225,13 @@ repo can run a check that fails when a workflow uses a secret its
       0, 1 or 2
 - [x] Tests run against a fake `gh` adapter, and no code path reads a
       secret value
-- [ ] A real run over the operator's repos root reproduces the 2026-12-07
+- [x] A real run over the operator's repos root reproduces the 2026-12-07
       inventory and flags the stale Anthropic keys in `agentic-java-demo`
       and `DrumGenerator` (output recorded)
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| R11 | `secrets audit`: metadata only, local-clone discovery plus manifest, stale/missing/unmanaged/orphaned findings, CLI exit-code convention | `src/jk_standards/`, `src/jk_standards/cli.py` | pytest cases over a fake `gh` adapter; `live` audit output in `evidence/M003-S03.md` | `open` |
+| R11 | `secrets audit`: metadata only, local-clone discovery plus manifest, stale/missing/unmanaged/orphaned findings, CLI exit-code convention | `src/jk_standards/`, `src/jk_standards/cli.py` | pytest cases over a fake `gh` adapter; `live` audit output in `evidence/M003-S03.md` | `done` |
 
 ## Milestone M004 — Keychain-driven rotation
 

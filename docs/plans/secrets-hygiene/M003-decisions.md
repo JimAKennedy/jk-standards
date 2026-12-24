@@ -172,3 +172,9 @@ correctable at the design approval):
 - **Decision (judgment call, Task 3):** finding no repositories exits 2. —
   **Why:** a mistyped owner or repos root would otherwise look like a clean
   audit.
+- **Q (Task 4):** the live audit accounts for 11 of the 2026-12-07
+  inventory's 12 secrets (13 if jk-standards' two stores are counted
+  separately), and that inventory recorded only a total. Accept the
+  difference and mark S03 done? — **A:** yes, accept the difference. The
+  audit matches what GitHub holds today, and both stale Anthropic keys are
+  flagged.

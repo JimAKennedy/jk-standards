@@ -60,6 +60,10 @@ class ManifestEntry:
     check: str | None = None
     mint: str | None = None
 
+    def covers(self, repo: str) -> bool:
+        """Whether the entry's scope includes ``repo``; GitHub slugs ignore case."""
+        return self.repos is None or repo.lower() in {r.lower() for r in self.repos}
+
 
 @dataclass
 class Manifest:
@@ -76,8 +80,11 @@ class Manifest:
             self.entries = []
 
     def entries_for(self, repo: str, name: str) -> list[ManifestEntry]:
-        """Every entry that supplies ``name`` to ``repo`` (an owner/name slug)."""
-        return [e for e in self.entries if e.name == name and (e.repos is None or repo in e.repos)]
+        """Every entry that supplies ``name`` to ``repo`` (an owner/name slug).
+
+        Names compare case-insensitively: GitHub stores them upper-cased.
+        """
+        return [e for e in self.entries if e.name.upper() == name.upper() and e.covers(repo)]
 
 
 def manifest_path(flag: Path | None, environ: Mapping[str, str] | None = None) -> Path:

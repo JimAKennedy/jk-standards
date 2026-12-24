@@ -4,7 +4,7 @@ class: plan
 
 # M003 decisions
 
-Status: current (2026-12-16)
+Status: current (2026-12-24)
 
 Append-only record of every question, answer, and choice made on the user's
 behalf while planning and executing M003 (secrets-hygiene: the secrets
@@ -149,3 +149,23 @@ correctable at the design approval):
   the caller's own `secrets.Y` is already checked under the caller's
   triggers. Propagating events on every call would report one secret twice,
   and on the wrong line.
+
+## 2026-12-24 — executing M003/S03
+
+- **Decision (judgment call, Task 2):** a secret present in a store its
+  declaration does not list is `unmanaged` (`undeclared`), and its age is
+  still judged by the declared maximum. — **Why:** a declaration is per
+  store, but the maximum age belongs to the name.
+- **Decision (judgment call, Task 2):** names and repo slugs compare
+  case-insensitively, in the engine and in `Manifest.entries_for`. —
+  **Why:** GitHub upper-cases secret names and ignores case in slugs, so an
+  exact comparison would report a lower-case declaration as both missing
+  and unmanaged.
+- **Decision (judgment call, Task 2):** a repo whose config does not load
+  keeps its inventory rows but gets no findings, and an entry whose scope
+  covers an unreadable repo is not called orphaned. — **Why:** neither can
+  be judged from what was read, and the result is already incomplete.
+- **Decision (judgment call, Task 2):** the note for a config that does not
+  load does not repeat the loader's message. — **Why:** that message can
+  quote the file, and the standard's §3 forbids output that could repeat a
+  value.

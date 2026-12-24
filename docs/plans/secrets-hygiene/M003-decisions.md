@@ -178,3 +178,6 @@ correctable at the design approval):
   difference and mark S03 done? — **A:** yes, accept the difference. The
   audit matches what GitHub holds today, and both stale Anthropic keys are
   flagged.
+- **Q (review):** CodeQL failed on PR #157. Push a fix that stops manifest
+  errors repeating what was written, then merge and close if every check
+  passes? — **A:** yes.

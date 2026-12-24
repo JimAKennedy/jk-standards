@@ -1289,7 +1289,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/audit.py",
       "kind": "class",
-      "lineno": 72,
+      "lineno": 74,
       "name": "AuditResult",
       "signals": {
         "docstring": true,
@@ -1301,7 +1301,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/audit.py",
       "kind": "class",
-      "lineno": 53,
+      "lineno": 55,
       "name": "Finding",
       "signals": {
         "docstring": true,
@@ -1313,7 +1313,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/audit.py",
       "kind": "class",
-      "lineno": 64,
+      "lineno": 66,
       "name": "Note",
       "signals": {
         "docstring": true,
@@ -1337,7 +1337,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/audit.py",
       "kind": "class",
-      "lineno": 42,
+      "lineno": 44,
       "name": "StoredSecret",
       "signals": {
         "docstring": true,
@@ -1361,7 +1361,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/audit.py",
       "kind": "function",
-      "lineno": 110,
+      "lineno": 112,
       "name": "audit",
       "signals": {
         "docstring": true,
@@ -1373,7 +1373,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/audit.py",
       "kind": "method",
-      "lineno": 81,
+      "lineno": 83,
       "name": "exit_code",
       "signals": {
         "docstring": true,
@@ -1388,7 +1388,7 @@
       "lineno": 36,
       "name": "is_archived",
       "signals": {
-        "docstring": false,
+        "docstring": true,
         "drift": true,
         "mention": true
       }
@@ -1397,10 +1397,10 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/audit.py",
       "kind": "method",
-      "lineno": 38,
+      "lineno": 39,
       "name": "list_secrets",
       "signals": {
-        "docstring": false,
+        "docstring": true,
         "drift": true,
         "mention": true
       }
@@ -1421,7 +1421,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/cli.py",
       "kind": "function",
-      "lineno": 108,
+      "lineno": 111,
       "name": "main",
       "signals": {
         "docstring": true,
@@ -1565,7 +1565,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/manifest.py",
       "kind": "class",
-      "lineno": 49,
+      "lineno": 51,
       "name": "KeychainRef",
       "signals": {
         "docstring": false,
@@ -1577,7 +1577,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/manifest.py",
       "kind": "class",
-      "lineno": 69,
+      "lineno": 71,
       "name": "Manifest",
       "signals": {
         "docstring": false,
@@ -1589,7 +1589,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/manifest.py",
       "kind": "class",
-      "lineno": 55,
+      "lineno": 57,
       "name": "ManifestEntry",
       "signals": {
         "docstring": false,
@@ -1601,7 +1601,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/manifest.py",
       "kind": "class",
-      "lineno": 44,
+      "lineno": 46,
       "name": "ManifestError",
       "signals": {
         "docstring": false,
@@ -1613,7 +1613,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/manifest.py",
       "kind": "method",
-      "lineno": 63,
+      "lineno": 65,
       "name": "covers",
       "signals": {
         "docstring": true,
@@ -1625,7 +1625,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/manifest.py",
       "kind": "method",
-      "lineno": 82,
+      "lineno": 84,
       "name": "entries_for",
       "signals": {
         "docstring": true,
@@ -1637,7 +1637,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/manifest.py",
       "kind": "function",
-      "lineno": 140,
+      "lineno": 143,
       "name": "load_manifest",
       "signals": {
         "docstring": true,
@@ -1661,7 +1661,7 @@
       "documented": true,
       "file": "src/jk_standards/secrets_hygiene/manifest.py",
       "kind": "function",
-      "lineno": 90,
+      "lineno": 92,
       "name": "manifest_path",
       "signals": {
         "docstring": true,

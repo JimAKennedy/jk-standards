@@ -33,9 +33,11 @@ FINDING_KINDS = ("stale", "missing", "unmanaged", "orphaned")
 class SecretReader(Protocol):
     """The metadata reads the engine needs; `GhCli` in production, a fake in tests."""
 
-    def is_archived(self, slug: str) -> bool: ...
+    def is_archived(self, slug: str) -> bool:
+        """Whether the repo is archived."""
 
-    def list_secrets(self, slug: str, store: str) -> list[SecretMeta]: ...
+    def list_secrets(self, slug: str, store: str) -> list[SecretMeta]:
+        """The metadata of every secret in one of the repo's stores."""
 
 
 @dataclass(frozen=True)

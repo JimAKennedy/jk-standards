@@ -130,6 +130,8 @@ The manifest lives at `~/.config/jk-standards/secrets.yaml`. The
 overrides that path. It **MUST NOT** be committed to any repository, and it
 holds names and keychain references, never values. A key named `value`,
 `secret`, `password` or `token` is rejected, and so is any unknown key.
+Errors name the file and the field, never the offending text, so a value
+pasted into the wrong place is not printed.
 
 | Key | Required | Meaning |
 |---|---|---|

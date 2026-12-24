@@ -86,12 +86,15 @@ def _audit_main(args: argparse.Namespace) -> int:
         if repos_root is None:
             return _fail("no repos root — pass --repos-root or set repos_root in the manifest")
         if not repos_root.is_dir():
-            return _fail(f"{repos_root} is not a directory")
+            # A manifest value is not quoted: see the manifest module's error rule.
+            where = args.repos_root or "the manifest's repos_root"
+            return _fail(f"{where} is not a directory")
         gh = GhCli()
         owner = args.owner or manifest.owner or gh.login()
         checkouts = discover(repos_root, owner)
         if not checkouts:
-            return _fail(f"no repositories of {owner} are cloned directly under {repos_root}")
+            whose = args.owner or "the audited owner"
+            return _fail(f"no repositories of {whose} are cloned directly under the repos root")
         result = audit(checkouts, manifest, gh, _now())
     except (ManifestError, GhError) as e:
         return _fail(str(e))

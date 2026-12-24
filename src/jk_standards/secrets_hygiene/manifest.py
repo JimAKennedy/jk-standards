@@ -15,7 +15,9 @@ audit treats it as a configuration error.
 
 Validation is strict: unknown keys are rejected at every level, and a key
 that looks like it holds a value (``value``, ``secret``, ``password``,
-``token``) is rejected with a message that never repeats what was written.
+``token``) is rejected by name. No error repeats anything else that was
+written: a value pasted into the wrong field must not reach the terminal, so
+messages name the file, the field and the rule, never the offending text.
 """
 
 from __future__ import annotations
@@ -98,15 +100,16 @@ def manifest_path(flag: Path | None, environ: Mapping[str, str] | None = None) -
 
 
 def _check_keys(mapping: dict, allowed: set[str], context: str) -> None:
-    for key in mapping:
+    for position, key in enumerate(mapping, start=1):
         if str(key).lower() in _VALUE_KEYS:
             raise ManifestError(
-                f"{context}: key {key!r} is not allowed — the manifest holds names "
+                f"{context}: key {str(key).lower()!r} is not allowed — the manifest holds names "
                 "and keychain references, never values"
             )
         if key not in allowed:
             raise ManifestError(
-                f"{context}: unknown key {key!r} (expected one of {', '.join(sorted(allowed))})"
+                f"{context}: key number {position} is unknown "
+                f"(expected one of {', '.join(sorted(allowed))})"
             )
 
 
@@ -121,7 +124,7 @@ def _str(mapping: dict, key: str, context: str) -> str:
 
 def _positive_int(value: object, context: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise ManifestError(f"{context} must be a positive int, got {value!r}")
+        raise ManifestError(f"{context} must be a positive int")
     return value
 
 
@@ -132,7 +135,7 @@ def _slug(repo: object, owner: str | None, context: str) -> str:
         return repo
     if owner is None:
         raise ManifestError(
-            f"{context}: repo {repo!r} has no owner — write owner/name or set the top-level owner"
+            f"{context}: a repos entry has no owner — write owner/name or set the top-level owner"
         )
     return f"{owner}/{repo}"
 
@@ -153,7 +156,7 @@ def load_manifest(path: Path) -> Manifest:
 
     version = data.get("version", 1)
     if version != 1:
-        raise ManifestError(f"{path}: unsupported version {version!r} (expected 1)")
+        raise ManifestError(f"{path}: unsupported version (expected 1)")
     owner = data.get("owner")
     if owner is not None and (not isinstance(owner, str) or not owner):
         raise ManifestError(f"{path}: owner must be a non-empty string")
@@ -180,11 +183,11 @@ def load_manifest(path: Path) -> Manifest:
         _check_keys(raw, _ENTRY_KEYS, context)
         entry_id = _str(raw, "id", context)
         if entry_id in seen:
-            raise ManifestError(f"{context}: duplicate id {entry_id!r}")
+            raise ManifestError(f"{context}: duplicate id")
         seen.add(entry_id)
         name = raw.get("name", entry_id)
         if not isinstance(name, str) or not _NAME_RE.match(name):
-            raise ManifestError(f"{context}: name {name!r} is not a valid secret name")
+            raise ManifestError(f"{context}: 'name' (default: 'id') is not a valid secret name")
         keychain = raw.get("keychain")
         if not isinstance(keychain, dict):
             raise ManifestError(f"{context}: missing required mapping 'keychain'")
@@ -201,14 +204,12 @@ def load_manifest(path: Path) -> Manifest:
         check = raw.get("check")
         if check is not None and check not in CHECK_PROVIDERS:
             raise ManifestError(
-                f"{context}: unknown check provider {check!r} "
-                f"(expected one of {', '.join(CHECK_PROVIDERS)})"
+                f"{context}: unknown check provider (expected one of {', '.join(CHECK_PROVIDERS)})"
             )
         mint = raw.get("mint")
         if mint is not None and mint not in MINT_PROVIDERS:
             raise ManifestError(
-                f"{context}: unknown mint provider {mint!r} "
-                f"(expected one of {', '.join(MINT_PROVIDERS)})"
+                f"{context}: unknown mint provider (expected one of {', '.join(MINT_PROVIDERS)})"
             )
         entries.append(
             ManifestEntry(id=entry_id, name=name, keychain=ref, repos=repos, check=check, mint=mint)

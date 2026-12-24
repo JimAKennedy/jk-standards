@@ -562,3 +562,51 @@ def test_cli_prints_only_names_stores_dates_and_labels(cli, tmp_path, capsys):
     for line in captured.out.splitlines():
         assert any(re.fullmatch(s, line) for s in shapes), line
     assert captured.err == ""
+
+
+FAKE_KEY = "sk-fake-0123456789"
+ENTRY_YAML = "secrets:\n  - {id: k, name: KEY, keychain: {service: s, account: a}"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"{FAKE_KEY}",
+        f"[{FAKE_KEY}]",
+        f"a: [{FAKE_KEY}",
+        f"{FAKE_KEY}: x",
+        f"value: {FAKE_KEY}",
+        f"version: {FAKE_KEY}",
+        f"owner: [{FAKE_KEY}]",
+        f"owner: {FAKE_KEY}",
+        f"repos_root: [{FAKE_KEY}]",
+        f"repos_root: /{FAKE_KEY}",
+        f"default_max_age_days: {FAKE_KEY}",
+        f"secrets: {FAKE_KEY}",
+        f"secrets: [{FAKE_KEY}]",
+        f"secrets: [{{id: [{FAKE_KEY}]}}]",
+        f"secrets: [{{{FAKE_KEY}: x}}]",
+        f"secrets: [{{id: k, value: {FAKE_KEY}}}]",
+        f"secrets: [{{id: k, name: {FAKE_KEY}}}]",
+        f"secrets: [{{id: {FAKE_KEY}}}]",
+        f"secrets: [{{id: k, keychain: {FAKE_KEY}}}]",
+        f"secrets: [{{id: k, keychain: {{{FAKE_KEY}: x}}}}]",
+        f"secrets: [{{id: k, keychain: {{service: [{FAKE_KEY}]}}}}]",
+        f"{ENTRY_YAML}, repos: {FAKE_KEY}}}",
+        f"{ENTRY_YAML}, repos: [{FAKE_KEY}]}}",
+        f"{ENTRY_YAML}, check: {FAKE_KEY}}}",
+        f"{ENTRY_YAML}, mint: {FAKE_KEY}}}",
+        "secrets:\n"
+        + f"  - {{id: {FAKE_KEY}, name: K, keychain: {{service: s, account: a}}}}\n" * 2,
+    ],
+)
+def test_cli_manifest_errors_never_repeat_what_was_written(cli, tmp_path, capsys, text):
+    """A value pasted into the wrong field must not reach the terminal (standard §3)."""
+    path = tmp_path / "m.yaml"
+    path.write_text(text, encoding="utf-8")
+    # Without --repos-root for the repos_root cases, so the manifest's value is used.
+    root = "repos_root" not in text
+    assert cli(FakeGh(), [], "--manifest", str(path), root=root) == 2
+    captured = capsys.readouterr()
+    assert captured.err
+    assert FAKE_KEY not in captured.out + captured.err

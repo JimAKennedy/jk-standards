@@ -1287,6 +1287,138 @@
     },
     {
       "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/discovery.py",
+      "kind": "class",
+      "lineno": 24,
+      "name": "Checkout",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/discovery.py",
+      "kind": "function",
+      "lineno": 37,
+      "name": "discover",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/discovery.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "discovery",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/discovery.py",
+      "kind": "function",
+      "lineno": 31,
+      "name": "github_slug",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": false
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "class",
+      "lineno": 38,
+      "name": "GhCli",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "class",
+      "lineno": 22,
+      "name": "GhError",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "class",
+      "lineno": 27,
+      "name": "SecretMeta",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "gh",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "method",
+      "lineno": 75,
+      "name": "is_archived",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "method",
+      "lineno": 55,
+      "name": "list_secrets",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "method",
+      "lineno": 82,
+      "name": "login",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
       "file": "src/jk_standards/secrets_hygiene/manifest.py",
       "kind": "class",
       "lineno": 49,

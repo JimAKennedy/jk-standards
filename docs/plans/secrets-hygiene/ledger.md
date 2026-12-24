@@ -213,7 +213,7 @@ repo can run a check that fails when a workflow uses a secret its
 **Depends:** M003/S01
 **Validation:** format, unit, discipline, gate, live
 **Evidence:** evidence/M003-S03.md
-**Status:** open
+**Status:** in-progress
 
 **Definition of Done**
 

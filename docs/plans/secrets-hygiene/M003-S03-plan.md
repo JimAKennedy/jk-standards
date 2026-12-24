@@ -4,7 +4,7 @@ class: plan
 
 # M003/S03 plan — `jk-standards secrets audit`
 
-Status: current (2026-12-16)
+Status: current (2026-12-24)
 
 **Slice:** M003/S03, in `docs/plans/secrets-hygiene/ledger.md`
 **Rows:** R11
@@ -12,7 +12,7 @@ Status: current (2026-12-16)
 
 ## Task status
 
-- [ ] Task 1 — discovery and the `gh` metadata adapter
+- [x] Task 1 — discovery and the `gh` metadata adapter
 - [ ] Task 2 — the audit engine: stale, missing, unmanaged, orphaned
 - [ ] Task 3 — the `secrets audit` CLI verb and its docs
 - [ ] Task 4 — the live run over `~/dev`

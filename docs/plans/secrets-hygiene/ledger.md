@@ -153,7 +153,7 @@ its age, its stores and whether it is managed, without reading a value. Any
 repo can run a check that fails when a workflow uses a secret its
 `jk-standards.yaml` does not declare.
 **Branch:** milestone/M003-secrets-standard
-**Status:** in-progress
+**Status:** done
 
 ### Slice M003/S01 — The standard and the declaration format
 

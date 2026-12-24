@@ -4,7 +4,7 @@ class: plan
 
 # M003/S02 plan — The declared-secrets check
 
-Status: current (2026-12-16)
+Status: current (2026-12-24)
 
 **Slice:** M003/S02, in `docs/plans/secrets-hygiene/ledger.md`
 **Rows:** R19
@@ -13,21 +13,21 @@ Status: current (2026-12-16)
 ## Task status
 
 - [x] Task 1 — the `secrets_declared` check module
-- [ ] Task 2 — register the check: hook, docs, fixtures, standard section
+- [x] Task 2 — register the check: hook, docs, fixtures, standard section
 
 ## Definition of Done
 
 Copied from the ledger:
 
-- [ ] A `secrets-declared` check fails on any `secrets.X` in
+- [x] A `secrets-declared` check fails on any `secrets.X` in
       `.github/workflows/*.yml` that is not declared, exempting
       `GITHUB_TOKEN` and resolving `secrets: inherit` through local `./`
       callees
-- [ ] In a repo with `.github/dependabot.yml`, a secret used by a workflow
+- [x] In a repo with `.github/dependabot.yml`, a secret used by a workflow
       that runs on `pull_request` must also declare the Dependabot store
-- [ ] A `# secrets-declared-ok: <reason>` marker suppresses exactly the
+- [x] A `# secrets-declared-ok: <reason>` marker suppresses exactly the
       flagged line
-- [ ] The check is registered, exposed as a pre-commit hook, documented
+- [x] The check is registered, exposed as a pre-commit hook, documented
       through the `checks/**` drift pairs, and green over this repo
 
 ## Validation

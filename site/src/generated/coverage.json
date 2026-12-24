@@ -72,6 +72,10 @@
       "missing_lines": 4,
       "percent_covered": 93.1
     },
+    "src/jk_standards/checks/secrets_declared.py": {
+      "missing_lines": 3,
+      "percent_covered": 95.45
+    },
     "src/jk_standards/checks/skill_lint.py": {
       "missing_lines": 5,
       "percent_covered": 92.24
@@ -143,9 +147,9 @@
   },
   "toolkit_version": "0.19.0",
   "totals": {
-    "covered_lines": 2951,
-    "missing_lines": 295,
-    "num_statements": 3246,
-    "percent_covered": 89.3
+    "covered_lines": 3062,
+    "missing_lines": 298,
+    "num_statements": 3360,
+    "percent_covered": 89.52
   }
 }

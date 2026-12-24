@@ -4,7 +4,7 @@ class: gated
 
 # Secrets Hygiene Ledger
 
-Status: current (2026-12-16)
+Status: current (2026-12-24)
 
 **Source:** VISION-secrets-hygiene.md (repo root, 2026-12-07), refined at
 assess time on 2026-12-07 with the decisions and additions recorded under
@@ -188,24 +188,24 @@ repo can run a check that fails when a workflow uses a secret its
 **Depends:** M003/S01
 **Validation:** format, unit, emit-fresh, discipline, gate
 **Evidence:** evidence/M003-S02.md
-**Status:** open
+**Status:** done
 
 **Definition of Done**
 
-- [ ] A `secrets-declared` check fails on any `secrets.X` in
+- [x] A `secrets-declared` check fails on any `secrets.X` in
       `.github/workflows/*.yml` that is not declared, exempting
       `GITHUB_TOKEN` and resolving `secrets: inherit` through local `./`
       callees
-- [ ] In a repo with `.github/dependabot.yml`, a secret used by a workflow
+- [x] In a repo with `.github/dependabot.yml`, a secret used by a workflow
       that runs on `pull_request` must also declare the Dependabot store
-- [ ] A `# secrets-declared-ok: <reason>` marker suppresses exactly the
+- [x] A `# secrets-declared-ok: <reason>` marker suppresses exactly the
       flagged line
-- [ ] The check is registered, exposed as a pre-commit hook, documented
+- [x] The check is registered, exposed as a pre-commit hook, documented
       through the `checks/**` drift pairs, and green over this repo
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| R19 | Repo-side declared-secrets check: the in-repo half of the standard, runnable in CI with no secret values (D4: in scope) | `src/jk_standards/checks/`, `.pre-commit-hooks.yaml`, `docs/checks.md` | pytest cases for undeclared, inherit-resolved, Dependabot-store and hatched findings; `discipline` green over this repo | `open` |
+| R19 | Repo-side declared-secrets check: the in-repo half of the standard, runnable in CI with no secret values (D4: in scope) | `src/jk_standards/checks/`, `.pre-commit-hooks.yaml`, `docs/checks.md` | pytest cases for undeclared, inherit-resolved, Dependabot-store and hatched findings; `discipline` green over this repo | `done` |
 
 ### Slice M003/S03 — `jk-standards secrets audit`
 

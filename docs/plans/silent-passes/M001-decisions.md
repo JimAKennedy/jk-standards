@@ -1,0 +1,38 @@
+---
+class: plan
+---
+
+# M001 decisions
+
+Status: current (2026-12-24)
+
+Every question asked, its answer, and every choice made on the user's
+behalf while planning and executing M001 (silent passes). Append-only.
+
+## 2026-12-24 — planning M001/S01 to S04
+
+- **Q (S04):** when a slice waits for something outside, do the commands
+  stop, or pass over it? — **A:** pass over it, like an unmet `Depends`:
+  name what it waits for, take the next ready slice, and stop only if none
+  is ready. This changed one definition-of-done line from the assessed
+  ledger.
+- **Q (S03):** should this repository turn on the named-trailer setting? —
+  **A:** yes. It stays off by default for everyone else.
+- **Q:** approve the designs in the four plans, so the run can execute
+  unattended? — **A:** approved.
+- **Decision (S01):** each distinct command runs once, and every configured
+  doc is restored after each one, including after an interrupt. A doc that
+  was missing is removed again. — **Why:** the check promises an untouched
+  tree.
+- **Decision (S02):** a missing root is an error when a check walks the
+  roots, not when the config loads. — **Why:** `secrets audit` loads other
+  repos' configs, and a bad doc root must not hide their secrets.
+- **Decision (S02):** `class:` is allowed on file roots only, and front
+  matter that disagrees fails `doc-taxonomy`. — **Why:** a class on a
+  directory would classify docs nobody looked at.
+- **Decision (S02):** a file root that git does not track is still skipped,
+  but the output says so. — **Why:** a named file that is silently not
+  checked is this milestone's own subject.
+- **Decision (S03):** one doc per trailer. With the setting off, a trailer
+  that already starts with a mapped doc's path now excuses only that doc.
+  — **Why:** that is what it says. The changelog states it.

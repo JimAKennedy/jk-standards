@@ -19,13 +19,14 @@ and the delivery workflow never starts work that is waiting for something
 else. Where a check is told to excuse or skip something, its output says
 what.
 **Branch:** milestone/M001-silent-passes
-**Status:** planned
+**Status:** in-progress
 
 ### Slice M001/S01 — Generated docs that share a generator
 
+**Plan:** M001-S01-plan.md
 **Validation:** format, unit, discipline, gate
 **Evidence:** evidence/M001-S01.md
-**Status:** open
+**Status:** in-progress
 
 **Definition of Done**
 
@@ -46,6 +47,7 @@ what.
 
 ### Slice M001/S02 — Doc roots that are files, or missing
 
+**Plan:** M001-S02-plan.md
 **Validation:** format, unit, emit-fresh, discipline, gate
 **Evidence:** evidence/M001-S02.md
 **Status:** open
@@ -73,6 +75,7 @@ what.
 
 ### Slice M001/S03 — Trailers that name the doc they excuse
 
+**Plan:** M001-S03-plan.md
 **Validation:** format, unit, emit-fresh, discipline, gate
 **Evidence:** evidence/M001-S03.md
 **Status:** open
@@ -90,6 +93,7 @@ what.
 - [ ] The output lists which mapping each trailer satisfied
 - [ ] The checks and configuration references, the drift map's header and
       the `doc-anti-drift` skill describe the named form
+- [ ] This repository turns the setting on
 
 | ID | Issue | Item | Lands in | Verification | Status |
 |---|---|---|---|---|---|
@@ -102,6 +106,7 @@ what.
 
 ### Slice M001/S04 — Slices that wait for something outside the ledger
 
+**Plan:** M001-S04-plan.md
 **Validation:** format, unit, discipline, gate
 **Evidence:** evidence/M001-S04.md
 **Status:** open
@@ -111,7 +116,8 @@ what.
 - [ ] The `ledger` check accepts `**Waits for:**` on a slice as prose, and
       refuses it empty
 - [ ] `/jk:next`, `/jk:plan` and `/jk:auto` do not start a slice that has
-      one. They name what it waits for and stop.
+      one. They name what it waits for and take the next ready slice, and
+      stop only when none is ready.
 - [ ] `/jk:status` and `/jk:close` do not present a waiting slice as ready
 - [ ] A person records arrival by renaming the key to `**Waited for:**` and
       adding what satisfied it. The check refuses that key empty, and
@@ -122,7 +128,7 @@ what.
 | ID | Issue | Item | Lands in | Verification | Status |
 |---|---|---|---|---|---|
 | W1 | #156 | The check accepts `Waits for` as prose and refuses it empty | `src/jk_standards/checks/ledger.py` | pytest cases for the accepted and empty forms | `open` |
-| W2 | #156 | The commands do not start a waiting slice; they name what it waits for and stop | `commands/next.md`, `commands/plan.md`, `commands/auto.md`, `commands/status.md`, `commands/close.md` | pytest case that each command file names the key | `open` |
+| W2 | #156 | The commands do not start a waiting slice; they name what it waits for, and stop when no other slice is ready | `commands/next.md`, `commands/plan.md`, `commands/auto.md`, `commands/status.md`, `commands/close.md` | pytest case that each command file names the key | `open` |
 | W3 | #156 | Arrival is recorded by a person, as `Waited for` with what satisfied it | `src/jk_standards/checks/ledger.py`, `docs/ledger-standard.md` | pytest cases for `Waited for`, and for a `done` slice that still waits | `open` |
 | W4 | assess | The standard, the checks references, `/jk:assess` and the changelog cover both keys | `docs/ledger-standard.md`, `docs/checks.md`, `site/`, `commands/assess.md`, `CHANGELOG.md` | `doc-drift` green | `open` |
 
@@ -150,7 +156,10 @@ All agreed on 2026-12-24.
   unmapped doc is then only a warning.** Trailers of the form
   `path: reason` may already exist, and must not start failing.
 - **Waiting is prose.** The check cannot verify an outside event, so the
-  aim is that the workflow stops and a person decides.
+  aim is that the workflow does not start the slice and a person decides.
+- **A waiting slice is passed over, not a full stop.** Agreed when the
+  milestone was planned: like an unmet `Depends`, it does not hold up later
+  slices that are ready. See `M001-decisions.md`.
 
 ## Out of scope
 

@@ -591,6 +591,30 @@
     },
     {
       "documented": true,
+      "file": "src/jk_standards/checks/secrets_declared.py",
+      "kind": "function",
+      "lineno": 142,
+      "name": "run",
+      "signals": {
+        "docstring": false,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/checks/secrets_declared.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "secrets_declared",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
       "file": "src/jk_standards/checks/skill_lint.py",
       "kind": "function",
       "lineno": 70,
@@ -725,7 +749,7 @@
       "documented": true,
       "file": "src/jk_standards/cli.py",
       "kind": "function",
-      "lineno": 63,
+      "lineno": 66,
       "name": "main",
       "signals": {
         "docstring": false,
@@ -737,7 +761,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 63,
+      "lineno": 85,
       "name": "BoundaryRule",
       "signals": {
         "docstring": true,
@@ -749,7 +773,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 57,
+      "lineno": 79,
       "name": "ClaimSource",
       "signals": {
         "docstring": false,
@@ -761,7 +785,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 93,
+      "lineno": 115,
       "name": "Config",
       "signals": {
         "docstring": false,
@@ -773,19 +797,31 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 28,
+      "lineno": 29,
       "name": "ConfigError",
       "signals": {
         "docstring": false,
         "drift": true,
-        "mention": false
+        "mention": true
       }
     },
     {
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 33,
+      "lineno": 41,
+      "name": "DeclaredSecret",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/config.py",
+      "kind": "class",
+      "lineno": 55,
       "name": "DocRoot",
       "signals": {
         "docstring": false,
@@ -797,7 +833,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 51,
+      "lineno": 73,
       "name": "ForbiddenPhrase",
       "signals": {
         "docstring": false,
@@ -809,7 +845,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 45,
+      "lineno": 67,
       "name": "GeneratedDoc",
       "signals": {
         "docstring": false,
@@ -821,7 +857,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 80,
+      "lineno": 102,
       "name": "SnippetMarkerSyntax",
       "signals": {
         "docstring": true,
@@ -833,7 +869,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 39,
+      "lineno": 61,
       "name": "SourceRoot",
       "signals": {
         "docstring": false,
@@ -857,7 +893,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "function",
-      "lineno": 508,
+      "lineno": 591,
       "name": "iter_docs",
       "signals": {
         "docstring": true,
@@ -869,7 +905,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "function",
-      "lineno": 223,
+      "lineno": 250,
       "name": "load_config",
       "signals": {
         "docstring": false,
@@ -1090,7 +1126,7 @@
       "signals": {
         "docstring": true,
         "drift": false,
-        "mention": false
+        "mention": true
       }
     },
     {
@@ -1234,6 +1270,402 @@
       "signals": {
         "docstring": false,
         "drift": false,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/__init__.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "__init__",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/audit.py",
+      "kind": "class",
+      "lineno": 74,
+      "name": "AuditResult",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/audit.py",
+      "kind": "class",
+      "lineno": 55,
+      "name": "Finding",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/audit.py",
+      "kind": "class",
+      "lineno": 66,
+      "name": "Note",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/audit.py",
+      "kind": "class",
+      "lineno": 33,
+      "name": "SecretReader",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": false
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/audit.py",
+      "kind": "class",
+      "lineno": 44,
+      "name": "StoredSecret",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": false
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/audit.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "audit",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/audit.py",
+      "kind": "function",
+      "lineno": 112,
+      "name": "audit",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/audit.py",
+      "kind": "method",
+      "lineno": 83,
+      "name": "exit_code",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": false
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/audit.py",
+      "kind": "method",
+      "lineno": 36,
+      "name": "is_archived",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/audit.py",
+      "kind": "method",
+      "lineno": 39,
+      "name": "list_secrets",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/cli.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "cli",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/cli.py",
+      "kind": "function",
+      "lineno": 111,
+      "name": "main",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/discovery.py",
+      "kind": "class",
+      "lineno": 24,
+      "name": "Checkout",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/discovery.py",
+      "kind": "function",
+      "lineno": 37,
+      "name": "discover",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/discovery.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "discovery",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/discovery.py",
+      "kind": "function",
+      "lineno": 31,
+      "name": "github_slug",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": false
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "class",
+      "lineno": 38,
+      "name": "GhCli",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "class",
+      "lineno": 22,
+      "name": "GhError",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "class",
+      "lineno": 27,
+      "name": "SecretMeta",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "gh",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "method",
+      "lineno": 75,
+      "name": "is_archived",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "method",
+      "lineno": 55,
+      "name": "list_secrets",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/gh.py",
+      "kind": "method",
+      "lineno": 82,
+      "name": "login",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "class",
+      "lineno": 51,
+      "name": "KeychainRef",
+      "signals": {
+        "docstring": false,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "class",
+      "lineno": 71,
+      "name": "Manifest",
+      "signals": {
+        "docstring": false,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "class",
+      "lineno": 57,
+      "name": "ManifestEntry",
+      "signals": {
+        "docstring": false,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "class",
+      "lineno": 46,
+      "name": "ManifestError",
+      "signals": {
+        "docstring": false,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "method",
+      "lineno": 65,
+      "name": "covers",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "method",
+      "lineno": 84,
+      "name": "entries_for",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "function",
+      "lineno": 143,
+      "name": "load_manifest",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "module",
+      "lineno": 1,
+      "name": "manifest",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/secrets_hygiene/manifest.py",
+      "kind": "function",
+      "lineno": 92,
+      "name": "manifest_path",
+      "signals": {
+        "docstring": true,
+        "drift": true,
         "mention": true
       }
     },
@@ -1534,7 +1966,7 @@
       "signals": {
         "docstring": true,
         "drift": false,
-        "mention": false
+        "mention": true
       }
     },
     {
@@ -1558,7 +1990,7 @@
       "signals": {
         "docstring": true,
         "drift": false,
-        "mention": false
+        "mention": true
       }
     },
     {

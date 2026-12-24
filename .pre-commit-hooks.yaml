@@ -142,3 +142,12 @@
   types_or: [markdown]
   pass_filenames: false
 # endregion:hook-skill-lint
+
+# region:hook-secrets-declared
+- id: secrets-declared
+  name: every secret a workflow uses is declared in jk-standards.yaml
+  entry: jk-standards secrets-declared
+  language: python
+  files: ^(\.github/(workflows/.*|dependabot)\.ya?ml|jk-standards\.yaml)$
+  pass_filenames: false
+# endregion:hook-secrets-declared

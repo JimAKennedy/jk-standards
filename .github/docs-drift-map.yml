@@ -83,6 +83,12 @@ mappings:
     doc: "docs/wif-setup.md"
     reason: "wif-setup.md tells an org admin to write the federation rule against claims observed with oidc-claims.yml, and cites that workflow's audience input and its output. It also names skill-evals-federated.yml's inputs and the repository variables they fall back to. A change to either workflow's inputs or output without a runbook update leaves the runbook describing workflows that no longer behave that way."
 
+  - sources:
+      - "src/jk_standards/secrets_hygiene/**"
+      - "templates/secrets-manifest.yaml"
+    doc: "docs/secrets-standard.md"
+    reason: "secrets-standard.md documents the operator manifest's schema (its keys, defaults, providers and the value-key rejection) and the secrets tooling the standard says the toolkit provides. A change to the manifest loader, the secrets CLI or the worked template without a standard update leaves the standard describing a schema the tool no longer accepts."
+
 # Cannot-drift registry: docs explicitly declared un-driftable. Each entry
 # names a `doc` that deliberately has no `mappings` rule and records the
 # `reason` it cannot drift, so the completeness check can distinguish a

@@ -29,6 +29,36 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (`evals/harness/credentials.py`): an API key as before, or WIF with a
   fresh GitHub OIDC token per exchange. The workspace header is sent on
   the key path only.
+- **The secrets standard and the `secrets:` declaration**
+  (`docs/secrets-standard.md`, `src/jk_standards/config.py`;
+  secrets-hygiene M003):
+  - The standard sets the credential preference order (federation, then a
+    per-run token, then a long-lived secret).
+  - It defines the owner record every long-lived secret needs, and keeps
+    values off argv and out of logs and output.
+  - Rotation runs from the operator's machine, and both secret stores are
+    declared explicitly.
+  - `jk-standards.yaml` gains a validated `secrets:` list (`name`, `stores`,
+    `max_age_days`), and this repo declares an empty set.
+  - The operator's private manifest (`~/.config/jk-standards/secrets.yaml`)
+    holds keychain references, never values. Its loader is in
+    `src/jk_standards/secrets_hygiene/`, with a worked example at
+    `templates/secrets-manifest.yaml`.
+- **`secrets-declared` check** (`src/jk_standards/checks/secrets_declared.py`;
+  secrets-hygiene M003): fails on a `secrets.X` a workflow reads that
+  `jk-standards.yaml`'s `secrets:` section does not declare. It resolves
+  `secrets: inherit` through local reusable workflows, and treats a
+  `workflow_call`-only callee's inputs as inputs. In a repo with Dependabot,
+  a secret read on pull requests must also be declared for the Dependabot
+  store. The escape hatch is `# secrets-declared-ok: <reason>` on the
+  flagged line, and the check is shipped as a pre-commit hook. Repos without
+  a `secrets:` section skip it.
+- **`jk-standards secrets audit`** (`src/jk_standards/secrets_hygiene/`;
+  secrets-hygiene M003): compares the `secrets:` declaration of every repo
+  cloned under a directory, and the operator's manifest, with what GitHub
+  holds. It reports stale, missing, unmanaged and orphaned secrets as text
+  or `--json`, reads names and dates only, and exits 2 rather than 0 or 1
+  when a repo could not be read.
 
 ### Changed
 

@@ -28,6 +28,7 @@ from jk_standards.checks import (
     ledger,
     release_pins,
     research_provenance,
+    secrets_declared,
     skill_lint,
     snippet_regions,
     status_prose,
@@ -55,6 +56,7 @@ CHECKS = {
     "workflow-concurrency": workflow_concurrency.run,
     "release-pins": release_pins.run,
     "skill-lint": skill_lint.run,
+    "secrets-declared": secrets_declared.run,
 }
 
 # Checks that need only the working tree; `all` runs these unconditionally.

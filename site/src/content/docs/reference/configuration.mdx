@@ -7,7 +7,7 @@ description: Every field of jk-standards.yaml plus the CLI surface.
 import CodeSnippet from '../../../components/CodeSnippet.astro';
 import schema from '../../../generated/config-schema.json';
 
-Status: current (2026-12-07)
+Status: current (2026-12-24)
 
 All project-specific surface lives in one file, `{schema.config_file_name}`,
 at the consuming repo's root (override with `--config`). Every key is
@@ -167,6 +167,19 @@ exit 2 rather than exempting a version string no heading ever produces. See the
 [checks reference](/reference/checks/#release-pins) for the rules these fields
 tune.
 
+The `secrets` field is read from a top-level `secrets:` list: the secrets the
+repo's workflows use, each with a `name`, the `stores` that must hold it
+(`actions`, `dependabot`, or both) and a required `max_age_days` — a positive
+integer, or `null` for an identifier that is not a password and never expires.
+It is the repo's half of the owner record the secrets standard requires; where
+each value lives is kept in the operator's private manifest, never in a repo.
+An absent section means the repo has not opted in (`secrets` is `None`), and
+`secrets: []` declares that its workflows use no secrets. A non-list section,
+a non-mapping entry, a missing key, an invalid or `GITHUB_`-prefixed name, a
+name declared twice, an empty, unknown or duplicated store, the
+not-yet-supported `environment` store, or an age that is not a positive
+integer or `null` raises a config error surfaced as exit 2.
+
 The `ledger_*` fields are read from a `ledger:` section and tune the `ledger`
 check, which enforces the delivery-ledger format. `roots` lists the trees
 searched for `ledger.md` files (default `docs/plans`); a repo with no ledger
@@ -222,6 +235,12 @@ jk-standards install-commands [vX.Y.Z|latest] [--dest DIR] [--force|--check]
 jk-standards oidc-claims    # decode a GitHub Actions OIDC token (raw JWT
                             # or token-endpoint JSON) from stdin and print
                             # its claims only; exit 1 = no token issued
+jk-standards secrets audit [--manifest PATH] [--repos-root DIR] [--owner LOGIN] [--json]
+                            # compare every local clone's secrets: section
+                            # and the operator manifest with what GitHub
+                            # holds, through gh; names and dates only.
+                            # exit 1 = findings, 2 = could not run, or some
+                            # repo could not be read
 ```
 
 `--update-baseline` and `--allow-regression` are check flags, not emit verbs:

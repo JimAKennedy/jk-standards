@@ -7,6 +7,8 @@
   jk-standards install-skills    vendor skills from skills-lock.json
   jk-standards install-commands  vendor workflow commands from skills-lock.json
   jk-standards oidc-claims       decode an OIDC token from stdin; print claims only
+  jk-standards secrets audit     report stale, missing, unmanaged and orphaned
+                                 secrets across the operator's local clones
 
 Exit codes: 0 clean, 1 violations found, 2 usage/config error.
 """
@@ -22,6 +24,7 @@ from jk_standards import __version__, emit, oidc_claims, skills_install
 from jk_standards.checks import CHECKS, STATIC_CHECKS, doc_coverage
 from jk_standards.config import ConfigError, load_config
 from jk_standards.gitutil import GitError
+from jk_standards.secrets_hygiene import cli as secrets_cli
 
 
 def _emit_main(argv: list[str]) -> int:
@@ -78,6 +81,10 @@ def main(argv: list[str] | None = None) -> int:
     claims_argv = _extract_verb_argv(raw, "oidc-claims")
     if claims_argv is not None:
         return oidc_claims.main(claims_argv)
+
+    secrets_argv = _extract_verb_argv(raw, "secrets")
+    if secrets_argv is not None:
+        return secrets_cli.main(secrets_argv)
 
     parser = argparse.ArgumentParser(prog="jk-standards", description=__doc__)
     parser.add_argument("check", choices=[*CHECKS, "all", "list"])

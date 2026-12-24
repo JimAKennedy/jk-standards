@@ -8,6 +8,7 @@ usable — if minimal — configuration.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -27,6 +28,27 @@ _fail_open_reported: set[str] = set()
 
 class ConfigError(Exception):
     pass
+
+
+# The secret stores a `secrets:` declaration may name (secrets-hygiene M003).
+# `environment` is reserved: organization- and environment-level secrets are
+# out of scope for now, and rejecting it explicitly keeps the name free.
+SECRET_STORES = ("actions", "dependabot")
+_SECRET_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+@dataclass
+class DeclaredSecret:
+    """One secret a repo's workflows use, with where it lives and how old it may get.
+
+    ``max_age_days`` is ``None`` for an identifier that is not a password
+    (an OIDC client ID, say): it is declared so the check knows about it,
+    but it never goes stale.
+    """
+
+    name: str
+    stores: list[str]
+    max_age_days: int | None
 
 
 @dataclass
@@ -201,6 +223,11 @@ class Config:
     )
     release_pin_exclude: list[str] = field(default_factory=list)
     release_pin_untagged_versions: list[str] = field(default_factory=list)
+    # secrets: the repo's declared secrets (name, stores, maximum age). ``None``
+    # means the section is absent — the repo has not opted in, and the
+    # secrets-declared check skips. ``[]`` declares an empty set, so any
+    # `secrets.X` a workflow uses is a finding.
+    secrets: list[DeclaredSecret] | None = None
     workflow_concurrency_ref_tokens: list[str] = field(
         default_factory=lambda: [
             "github.ref",
@@ -390,7 +417,63 @@ def load_config(root: Path, config_path: Path | None = None) -> Config:
     if "roots" in ledger:
         cfg.ledger_roots = [str(r) for r in ledger["roots"]]
     cfg.ledger_validations = str(ledger.get("validations", cfg.ledger_validations))
+
+    if "secrets" in data:
+        cfg.secrets = _declared_secrets(data["secrets"])
     return cfg
+
+
+def _declared_secrets(value: object) -> list[DeclaredSecret]:
+    """Validate the ``secrets:`` section into declared secrets.
+
+    Every field is required and nothing is coerced, matching the other
+    validators here: a declaration is the owner record's public half, so a
+    typo must fail loudly (exit 2) rather than silently declare a name, a
+    store or an age nobody wrote. ``max_age_days`` must be present even when
+    it is ``null``, so "never expires" is always a written choice.
+    """
+    if value is None:
+        value = []
+    if not isinstance(value, list):
+        raise ConfigError(f"secrets must be a list, got {value!r}")
+    out: list[DeclaredSecret] = []
+    seen: set[str] = set()
+    for entry in value:
+        if not isinstance(entry, dict):
+            raise ConfigError(f"secrets entries must be a mapping, got {entry!r}")
+        name = _require(entry, "name", "secrets entry")
+        stores = _require(entry, "stores", "secrets entry")
+        max_age = _require(entry, "max_age_days", "secrets entry")
+        if not isinstance(name, str) or not _SECRET_NAME_RE.match(name):
+            raise ConfigError(f"secrets entry name {name!r} is not a valid secret name")
+        if name.upper().startswith("GITHUB_"):
+            raise ConfigError(f"secrets entry {name!r}: GitHub reserves the GITHUB_ prefix")
+        if name in seen:
+            raise ConfigError(f"secrets entry {name!r} is declared twice")
+        seen.add(name)
+        if not isinstance(stores, list) or not stores:
+            raise ConfigError(f"secrets entry {name!r}: stores must be a non-empty list")
+        for store in stores:
+            if store == "environment":
+                raise ConfigError(
+                    f"secrets entry {name!r}: the environment store is not yet supported"
+                )
+            if store not in SECRET_STORES:
+                raise ConfigError(
+                    f"secrets entry {name!r}: unknown store {store!r} "
+                    f"(expected one of {', '.join(SECRET_STORES)})"
+                )
+        if len(set(stores)) != len(stores):
+            raise ConfigError(f"secrets entry {name!r}: duplicate store in {stores!r}")
+        if max_age is not None and (
+            isinstance(max_age, bool) or not isinstance(max_age, int) or max_age < 1
+        ):
+            raise ConfigError(
+                f"secrets entry {name!r}: max_age_days must be a positive int or null, "
+                f"got {max_age!r}"
+            )
+        out.append(DeclaredSecret(name=name, stores=list(stores), max_age_days=max_age))
+    return out
 
 
 def _untagged_versions(value: object) -> list[str]:

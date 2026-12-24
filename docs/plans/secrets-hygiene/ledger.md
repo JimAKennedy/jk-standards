@@ -4,7 +4,7 @@ class: gated
 
 # Secrets Hygiene Ledger
 
-Status: current (2026-12-15)
+Status: current (2026-12-24)
 
 **Source:** VISION-secrets-hygiene.md (repo root, 2026-12-07), refined at
 assess time on 2026-12-07 with the decisions and additions recorded under
@@ -153,82 +153,85 @@ its age, its stores and whether it is managed, without reading a value. Any
 repo can run a check that fails when a workflow uses a secret its
 `jk-standards.yaml` does not declare.
 **Branch:** milestone/M003-secrets-standard
-**Status:** planned
+**Status:** done
 
 ### Slice M003/S01 — The standard and the declaration format
 
+**Plan:** M003-S01-plan.md
 **Validation:** format, unit, emit-fresh, discipline, gate
 **Evidence:** evidence/M003-S01.md
-**Status:** open
+**Status:** done
 
 **Definition of Done**
 
-- [ ] `docs/secrets-standard.md` (`class: gated`) states the credential
+- [x] `docs/secrets-standard.md` (`class: gated`) states the credential
       preference order, the owner-record fields, the
       never-on-argv/logs/output rule, rotation from the operator's machine,
       explicit declaration of both stores, and writing federation rules from
       observed claims. It cites the M001 diagnostic and the M002 runbook.
-- [ ] `jk-standards.yaml` accepts a `secrets:` section (name, stores,
+- [x] `jk-standards.yaml` accepts a `secrets:` section (name, stores,
       maximum age), validated in `config.py` and present in the emitted
       config schema
-- [ ] The operator manifest schema (keychain reference, check provider,
+- [x] The operator manifest schema (keychain reference, check provider,
       mint provider, repos root) is documented, with
       `templates/secrets-manifest.yaml` as the worked example
-- [ ] jk-standards declares its own secrets, an empty set after M002
+- [x] jk-standards declares its own secrets, an empty set after M002
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| R9 | The secrets-hygiene standard document | `docs/secrets-standard.md` | `doc-taxonomy`, `status-prose` and `doc-drift` green over the new doc | `open` |
-| R10 | The manifest: names never values; backend reference, targets, maximum age, check and mint providers. Per D2 it lives at `~/.config/jk-standards/secrets.yaml` with a flag/env override. Per A2 the per-repo targets come from each repo's `jk-standards.yaml` declarations, so the manifest carries only value-level data | `src/jk_standards/config.py`, `templates/secrets-manifest.yaml`, `docs/` | pytest cases for declaration and manifest parsing; `emit-fresh` green | `open` |
+| R9 | The secrets-hygiene standard document | `docs/secrets-standard.md` | `doc-taxonomy`, `status-prose` and `doc-drift` green over the new doc | `done` |
+| R10 | The manifest: names never values; backend reference, targets, maximum age, check and mint providers. Per D2 it lives at `~/.config/jk-standards/secrets.yaml` with a flag/env override. Per A2 the per-repo targets come from each repo's `jk-standards.yaml` declarations, so the manifest carries only value-level data | `src/jk_standards/config.py`, `templates/secrets-manifest.yaml`, `docs/` | pytest cases for declaration and manifest parsing; `emit-fresh` green | `done` |
 
 ### Slice M003/S02 — The declared-secrets check
 
+**Plan:** M003-S02-plan.md
 **Depends:** M003/S01
 **Validation:** format, unit, emit-fresh, discipline, gate
 **Evidence:** evidence/M003-S02.md
-**Status:** open
+**Status:** done
 
 **Definition of Done**
 
-- [ ] A `secrets-declared` check fails on any `secrets.X` in
+- [x] A `secrets-declared` check fails on any `secrets.X` in
       `.github/workflows/*.yml` that is not declared, exempting
       `GITHUB_TOKEN` and resolving `secrets: inherit` through local `./`
       callees
-- [ ] In a repo with `.github/dependabot.yml`, a secret used by a workflow
+- [x] In a repo with `.github/dependabot.yml`, a secret used by a workflow
       that runs on `pull_request` must also declare the Dependabot store
-- [ ] A `# secrets-declared-ok: <reason>` marker suppresses exactly the
+- [x] A `# secrets-declared-ok: <reason>` marker suppresses exactly the
       flagged line
-- [ ] The check is registered, exposed as a pre-commit hook, documented
+- [x] The check is registered, exposed as a pre-commit hook, documented
       through the `checks/**` drift pairs, and green over this repo
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| R19 | Repo-side declared-secrets check: the in-repo half of the standard, runnable in CI with no secret values (D4: in scope) | `src/jk_standards/checks/`, `.pre-commit-hooks.yaml`, `docs/checks.md` | pytest cases for undeclared, inherit-resolved, Dependabot-store and hatched findings; `discipline` green over this repo | `open` |
+| R19 | Repo-side declared-secrets check: the in-repo half of the standard, runnable in CI with no secret values (D4: in scope) | `src/jk_standards/checks/`, `.pre-commit-hooks.yaml`, `docs/checks.md` | pytest cases for undeclared, inherit-resolved, Dependabot-store and hatched findings; `discipline` green over this repo | `done` |
 
 ### Slice M003/S03 — `jk-standards secrets audit`
 
+**Plan:** M003-S03-plan.md
 **Depends:** M003/S01
 **Validation:** format, unit, discipline, gate, live
 **Evidence:** evidence/M003-S03.md
-**Status:** open
+**Status:** done
 
 **Definition of Done**
 
-- [ ] `audit` discovers the git repos with GitHub remotes cloned under the
+- [x] `audit` discovers the git repos with GitHub remotes cloned under the
       repos root (the discovery `rotate --all` reuses), reads each repo's
       declarations, and lists secret names, stores and `updated_at`
       through `gh`
-- [ ] It reports stale, missing, unmanaged and orphaned secrets and exits
+- [x] It reports stale, missing, unmanaged and orphaned secrets and exits
       0, 1 or 2
-- [ ] Tests run against a fake `gh` adapter, and no code path reads a
+- [x] Tests run against a fake `gh` adapter, and no code path reads a
       secret value
-- [ ] A real run over the operator's repos root reproduces the 2026-12-07
+- [x] A real run over the operator's repos root reproduces the 2026-12-07
       inventory and flags the stale Anthropic keys in `agentic-java-demo`
       and `DrumGenerator` (output recorded)
 
 | ID | Item | Lands in | Verification | Status |
 |---|---|---|---|---|
-| R11 | `secrets audit`: metadata only, local-clone discovery plus manifest, stale/missing/unmanaged/orphaned findings, CLI exit-code convention | `src/jk_standards/`, `src/jk_standards/cli.py` | pytest cases over a fake `gh` adapter; `live` audit output in `evidence/M003-S03.md` | `open` |
+| R11 | `secrets audit`: metadata only, local-clone discovery plus manifest, stale/missing/unmanaged/orphaned findings, CLI exit-code convention | `src/jk_standards/`, `src/jk_standards/cli.py` | pytest cases over a fake `gh` adapter; `live` audit output in `evidence/M003-S03.md` | `done` |
 
 ## Milestone M004 — Keychain-driven rotation
 

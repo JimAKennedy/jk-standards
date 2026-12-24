@@ -98,7 +98,7 @@
     },
     "src/jk_standards/cli.py": {
       "missing_lines": 5,
-      "percent_covered": 93.98
+      "percent_covered": 94.24
     },
     "src/jk_standards/config.py": {
       "missing_lines": 9,
@@ -128,9 +128,25 @@
       "missing_lines": 0,
       "percent_covered": 100.0
     },
+    "src/jk_standards/secrets_hygiene/audit.py": {
+      "missing_lines": 0,
+      "percent_covered": 98.65
+    },
+    "src/jk_standards/secrets_hygiene/cli.py": {
+      "missing_lines": 2,
+      "percent_covered": 96.63
+    },
+    "src/jk_standards/secrets_hygiene/discovery.py": {
+      "missing_lines": 0,
+      "percent_covered": 97.37
+    },
+    "src/jk_standards/secrets_hygiene/gh.py": {
+      "missing_lines": 2,
+      "percent_covered": 95.31
+    },
     "src/jk_standards/secrets_hygiene/manifest.py": {
       "missing_lines": 8,
-      "percent_covered": 91.92
+      "percent_covered": 92.0
     },
     "src/jk_standards/skills_install.py": {
       "missing_lines": 20,
@@ -147,9 +163,9 @@
   },
   "toolkit_version": "0.19.0",
   "totals": {
-    "covered_lines": 3062,
-    "missing_lines": 298,
-    "num_statements": 3360,
-    "percent_covered": 89.52
+    "covered_lines": 3325,
+    "missing_lines": 302,
+    "num_statements": 3627,
+    "percent_covered": 90.05
   }
 }

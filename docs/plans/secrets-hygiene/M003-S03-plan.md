@@ -21,13 +21,13 @@ Status: current (2026-12-24)
 
 Copied from the ledger:
 
-- [ ] `audit` discovers the git repos with GitHub remotes cloned under the
+- [x] `audit` discovers the git repos with GitHub remotes cloned under the
       repos root (the discovery `rotate --all` reuses), reads each repo's
       declarations, and lists secret names, stores and `updated_at`
       through `gh`
-- [ ] It reports stale, missing, unmanaged and orphaned secrets and exits
+- [x] It reports stale, missing, unmanaged and orphaned secrets and exits
       0, 1 or 2
-- [ ] Tests run against a fake `gh` adapter, and no code path reads a
+- [x] Tests run against a fake `gh` adapter, and no code path reads a
       secret value
 - [ ] A real run over the operator's repos root reproduces the 2026-12-07
       inventory and flags the stale Anthropic keys in `agentic-java-demo`

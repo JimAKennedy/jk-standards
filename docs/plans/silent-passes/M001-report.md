@@ -29,9 +29,11 @@ this and choosing `/jk:ship`.
   command file names the key. Nothing tests that a model obeys it.
 - **The paid skill evals have not run on this branch.** They run in CI on
   the pull request.
-- **The vendored `.claude/commands/jk` and `.claude/skills` are unchanged.**
-  This repo's own sessions follow the new rules only after a release and a
-  lock update.
+- **The vendored `.claude/skills` are unchanged.** This repo's own sessions
+  follow the new skill text only after a release and a lock update.
+  (Corrected after the release: this first said the same of
+  `.claude/commands/jk`, which is a link to `commands/` and so was always
+  current.)
 - **Corrections made during the run:** `doc-drift` could not see S01's first
   commit until after it was made; `docs/skills.md` first got only a date
   bump; a shared parser briefly dropped `.mdx` from two defaults and was

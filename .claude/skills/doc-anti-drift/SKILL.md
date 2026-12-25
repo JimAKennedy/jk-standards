@@ -35,8 +35,13 @@ probably mixes a living contract with historical narrative — split it.
 
 A YAML map pairs source globs with the doc that describes them. When a
 change touches mapped sources, the same PR must touch the doc — or a commit
-must carry a `Docs-Not-Affected: <reason>` git trailer, which records the
-bypass justification in history right next to the change.
+must carry a `Docs-Not-Affected: <doc>: <reason>` git trailer, which records
+the bypass justification in history right next to the change. The trailer
+excuses only the doc it names, so write one per doc:
+
+```
+Docs-Not-Affected: docs/api.md: rename only, no contract change
+```
 
 Rules for maintaining the map:
 
@@ -49,9 +54,11 @@ Rules for maintaining the map:
   (e.g. adding one test file to an existing suite), narrow its globs to the
   files that actually reshape the documented surface, and record the
   reasoning in the map entry's `reason` field.
-- **Never write a throwaway trailer.** `Docs-Not-Affected: rename only, no
-  contract change` is a real reason; `Docs-Not-Affected: n/a` defeats the
-  audit trail.
+- **Name the doc in every trailer.** A trailer with no doc in it excuses every
+  triggered mapping, including docs nobody looked at. Setting
+  `doc_drift.require_named_trailers: true` makes it excuse nothing instead.
+- **Never write a throwaway trailer.** `rename only, no contract change` is a
+  real reason; `n/a` defeats the audit trail.
 
 ## Writing rules for gated docs
 
@@ -80,7 +87,8 @@ Rules for maintaining the map:
 ## When checks fire on your change
 
 - **doc-drift**: update the mapped doc in the same PR (preferred), or add a
-  `Docs-Not-Affected:` trailer with a real reason.
+  `Docs-Not-Affected: <doc>: <reason>` trailer with a real reason. A new
+  commit in the PR can carry it.
 - **generated-freshness**: run the generator command from the error message
   and commit the result. Never hand-edit the generated file.
 - **behavioral-claims**: fix the citation, add the test, or downgrade to

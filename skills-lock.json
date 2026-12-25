@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "jkStandardsVersion": "0.19.0",
+  "jkStandardsVersion": "0.20.0",
   "skills": {
     "architecture-definition": {
       "source": "JimAKennedy/jk-standards",
@@ -30,7 +30,7 @@
       "source": "JimAKennedy/jk-standards",
       "sourceType": "github",
       "skillPath": "skills/doc-anti-drift/SKILL.md",
-      "computedHash": "f2e688a5d3aaa6ce2d7c6fc6e1e4a7eb6613f5245ddbf3882c444a4f2c681a46"
+      "computedHash": "0c2e6f3c254e8ae91bd50a8617704892bf221b485d9c397bad10cd3a25dd696a"
     },
     "escape-hatch-discipline": {
       "source": "JimAKennedy/jk-standards",

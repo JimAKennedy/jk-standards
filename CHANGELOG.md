@@ -6,6 +6,27 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-24
+
+### Upgrading from 0.19
+
+This release can fail a build that passed on 0.19.0. In each case, 0.19.0 was
+reporting success for something it had not checked, or had excused too widely.
+
+- **A `doc_roots` entry that does not exist now stops the run** with exit code
+  2. Correct the path or remove the entry. Git does not keep empty
+  directories, so a root that only a build fills is missing in a fresh
+  checkout. The roots under `snippet_regions` and `research_provenance`
+  follow the same rule.
+- **A `Docs-Not-Affected` trailer that starts with a mapped doc's path and a
+  colon now excuses that doc only.** Add one trailer for each other doc the
+  check names; a new commit in the pull request can carry them. Trailers that
+  name no doc work as before, unless you turn on
+  `doc_drift.require_named_trailers`.
+- **Drift may appear in generated docs that share a command.** Only the first
+  one listed was being compared. Run the command the error names and commit
+  the result.
+
 ### Added
 
 - **`oidc-claims.yml` reusable workflow and the `jk-standards oidc-claims`
@@ -72,7 +93,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **The `[eval]` extra requires `anthropic>=1.6`**, the first version
   observed to carry `WorkloadIdentityCredentials`. The previous floor was
   0.40.
-
 - **doc-drift: a `Docs-Not-Affected` trailer can name the doc it excuses**
   (`src/jk_standards/checks/doc_drift.py`, `src/jk_standards/config.py`;
   closes [#154](https://github.com/JimAKennedy/jk-standards/issues/154)):
@@ -85,7 +105,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   warning.
 - **This repository requires named trailers** (`jk-standards.yaml`), and the
   `doc-anti-drift` skill teaches the named form.
-
 - **ledger: a slice can say that it waits for something outside the ledger**
   (`src/jk_standards/checks/ledger.py`, `docs/ledger-standard.md`,
   `commands/`; closes

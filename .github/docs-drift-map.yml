@@ -2,8 +2,10 @@
 #
 # When a PR touches any file matching a mapping's `sources` glob, the PR
 # must ALSO touch the mapped `doc` — OR any commit in the PR range must
-# carry a `Docs-Not-Affected: <reason>` trailer. Enforced by the toolkit's
-# own doc-drift check in the dogfood CI job.
+# carry a `Docs-Not-Affected: <doc>: <reason>` trailer for that doc. One
+# trailer excuses one doc, and a trailer that names none excuses nothing here
+# (`doc_drift.require_named_trailers` in jk-standards.yaml). Enforced by the
+# toolkit's own doc-drift check in the dogfood CI job.
 #
 # Do NOT map: archived docs (frozen), generated docs (freshness-checked),
 # or speculative pairs — only real, current, checkable claims.

@@ -430,9 +430,53 @@ def test_iter_docs_finds_matching_extensions(tmp_path):
     assert result == ["a.md", "c.mdx"]
 
 
-def test_iter_docs_skips_missing_root(tmp_path):
-    cfg = Config(doc_roots=[DocRoot("nonexistent")])
-    assert iter_docs(tmp_path, cfg) == []
+def test_iter_docs_missing_root_is_a_config_error_naming_it(tmp_path):
+    write(tmp_path, "docs/a.md", "x")
+    cfg = Config(doc_roots=[DocRoot("docs"), DocRoot("nonexistent")])
+    with pytest.raises(ConfigError, match="'nonexistent'"):
+        iter_docs(tmp_path, cfg)
+
+
+def test_iter_docs_default_root_may_be_absent(tmp_path):
+    """Nobody wrote the built-in `docs` root, so its absence is not a mistake."""
+    assert iter_docs(tmp_path, Config()) == []
+
+
+def test_written_docs_root_may_not_be_absent(tmp_path):
+    write(tmp_path, "jk-standards.yaml", "doc_roots:\n  - path: docs\n")
+    with pytest.raises(ConfigError, match="'docs'"):
+        iter_docs(tmp_path, load_config(tmp_path))
+
+
+def test_load_config_does_not_check_that_roots_exist(tmp_path):
+    """`secrets audit` loads other repos' configs; a bad root must not stop it."""
+    write(tmp_path, "jk-standards.yaml", "doc_roots:\n  - path: nonexistent\n")
+    assert load_config(tmp_path).doc_roots == [DocRoot("nonexistent")]
+
+
+def test_iter_docs_file_root_is_that_one_doc(tmp_path):
+    write(tmp_path, "README.md", "x")
+    write(tmp_path, "OTHER.md", "x")
+    write(tmp_path, "docs/a.md", "x")
+    # Extensions select files under a directory; a file named outright needs none.
+    cfg = Config(doc_roots=[DocRoot("docs"), DocRoot("README.md", [".mdx"]), DocRoot("docs/a.md")])
+    result = [p.relative_to(tmp_path).as_posix() for p in iter_docs(tmp_path, cfg)]
+    assert result == ["docs/a.md", "README.md"]  # a doc reached twice is listed once
+
+
+def test_iter_docs_says_when_a_file_root_is_untracked(tmp_path, capsys):
+    _init_repo(tmp_path)
+    write(tmp_path, "docs/a.md", "x")
+    write(tmp_path, "README.md", "x")
+    write(tmp_path, "TRACKED.md", "x")
+    _git(tmp_path, "add", "docs/a.md", "TRACKED.md")
+    cfg = Config(doc_roots=[DocRoot("docs"), DocRoot("README.md"), DocRoot("./TRACKED.md")])
+
+    for _ in range(2):  # one line per run, however many checks ask
+        assert [p.name for p in iter_docs(tmp_path, cfg)] == ["a.md", "TRACKED.md"]
+    out = capsys.readouterr().out
+    assert "TRACKED.md is a doc root" not in out
+    assert out.count("README.md is a doc root but git does not track it — not checked") == 1
 
 
 def test_iter_docs_skips_exempt_dirs(tmp_path):
@@ -600,3 +644,56 @@ def test_secrets_rejects_out_of_shape(tmp_path, body, fragment):
     with pytest.raises(ConfigError, match=None) as exc:
         _secrets_cfg(tmp_path, body)
     assert fragment in str(exc.value)
+
+
+# --- doc_roots class: (#155) --------------------------------------------------
+
+
+def test_doc_root_class_parsed(tmp_path):
+    write(tmp_path, "jk-standards.yaml", "doc_roots:\n  - {path: README.md, class: gated}\n")
+    assert load_config(tmp_path).doc_roots == [DocRoot("README.md", klass="gated")]
+
+
+@pytest.mark.parametrize("value", ["[gated]", "''", "3", "null"])
+def test_doc_root_class_must_be_a_name(tmp_path, value):
+    write(tmp_path, "jk-standards.yaml", f"doc_roots:\n  - {{path: README.md, class: {value}}}\n")
+    with pytest.raises(ConfigError, match="class"):
+        load_config(tmp_path)
+
+
+@pytest.mark.parametrize("section", ["snippet_regions", "research_provenance"])
+def test_class_belongs_on_the_top_level_doc_roots(tmp_path, section):
+    text = f"{section}:\n  doc_roots:\n    - {{path: README.md, class: gated}}\n"
+    write(tmp_path, "jk-standards.yaml", text)
+    with pytest.raises(ConfigError, match="top-level doc_roots"):
+        load_config(tmp_path)
+
+
+def test_doc_root_default_extensions_differ_by_section(tmp_path):
+    """The checks that read MDX pages keep .mdx in their own default."""
+    text = (
+        "doc_roots:\n  - path: docs\n"
+        "snippet_regions:\n  doc_roots:\n    - path: docs\n"
+        "research_provenance:\n  doc_roots:\n    - path: docs\n"
+    )
+    write(tmp_path, "jk-standards.yaml", text)
+    cfg = load_config(tmp_path)
+    assert cfg.doc_roots[0].extensions == [".md"]
+    assert cfg.snippet_doc_roots[0].extensions == [".md", ".mdx"]
+    assert cfg.provenance_doc_roots[0].extensions == [".md", ".mdx"]
+
+
+# --- doc_drift.require_named_trailers (#154) ----------------------------------
+
+
+def test_require_named_trailers_defaults_off_and_parses(tmp_path):
+    assert load_config(tmp_path).require_named_trailers is False
+    write(tmp_path, "jk-standards.yaml", "doc_drift:\n  require_named_trailers: true\n")
+    assert load_config(tmp_path).require_named_trailers is True
+
+
+@pytest.mark.parametrize("value", ["'yes'", "1", "null", "[true]"])
+def test_require_named_trailers_must_be_a_boolean(tmp_path, value):
+    write(tmp_path, "jk-standards.yaml", f"doc_drift:\n  require_named_trailers: {value}\n")
+    with pytest.raises(ConfigError, match="require_named_trailers"):
+        load_config(tmp_path)

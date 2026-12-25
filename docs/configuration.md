@@ -19,6 +19,8 @@ doc_roots:                    # where docs live; default: docs/ (*.md)
     extensions: [".md"]
   - path: site/src/content/docs
     extensions: [".mdx"]
+  - path: README.md           # a file is a root of that one doc
+    class: gated              # its class, when it has no front matter
 
 exempt_dirs:                  # prefix-matched; frozen dated records
   - docs/reviews/
@@ -52,6 +54,8 @@ doc_completeness:             # every doc_root doc mapped or declared
   exempt_classes: [archived]  # front-matter classes skipped (default: archived)
 
 doc_drift:
+  require_named_trailers: false   # true: a Docs-Not-Affected trailer must
+                              # name the doc it excuses (default: false)
   deps_only_manifests:        # package.json files whose deps-only version
     - site/package.json       # bumps (Dependabot) don't trigger mappings
 
@@ -303,6 +307,26 @@ a Playwright run in a site. When the validations file is absent the token arm
 skips and says so, rather than reporting every token as undeclared. See the
 [ledger standard](ledger-standard.md) for the format itself and the
 [checks reference](checks.md#ledger) for the rules.
+
+## Doc roots
+
+A `doc_roots` entry names a directory, searched recursively for its
+`extensions`, or a single file such as `README.md`, which is checked whatever
+its suffix. An entry you wrote that does not exist is a config error (exit 2)
+that names it: a check that skipped it would report success for docs it never
+opened. Git does not keep empty directories, so a root that only fills up
+during a build is missing in a fresh checkout. When no `doc_roots` are
+configured, the default `docs/` may be absent. A file root that git does not
+track is not checked, and the output says so. The `doc_roots` under
+`snippet_regions:` and `research_provenance:` follow the same rules for files
+and missing entries.
+
+A file root may also state its lifecycle class, for a doc such as a README
+whose front matter would show on the page it is read from:
+`{path: README.md, class: gated}`. Every check that reads a doc's class uses
+it when the doc has no front matter of its own. When both are present and
+disagree, `doc-taxonomy` fails. `class:` on a directory, or in the
+`doc_roots` of a single check, is a config error.
 
 ## CLI
 

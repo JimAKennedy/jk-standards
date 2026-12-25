@@ -323,3 +323,21 @@ def test_import_cycle_self_host_is_green(capsys):
     """The live repo self-hosts green: its real self-cycle is waived in place."""
     assert main(["import-cycle", "--root", str(_REPO_ROOT)]) == 0
     assert "0 cycle(s)" in capsys.readouterr().out
+
+
+# --- doc roots that are files, or missing (#155) -----------------------------
+
+
+@pytest.mark.parametrize("check", ["doc-taxonomy", "all"])
+def test_missing_doc_root_exits_2_naming_it(tmp_path, capsys, check):
+    write(tmp_path, "docs/a.md", "---\nclass: gated\n---\n# Doc\n")
+    write(tmp_path, "jk-standards.yaml", "doc_roots:\n  - path: docs\n  - path: dosc\n")
+    assert main([check, "--root", str(tmp_path)]) == 2
+    assert "'dosc'" in capsys.readouterr().err
+
+
+def test_readme_doc_root_is_checked(tmp_path, capsys):
+    write(tmp_path, "README.md", "# No front matter\n")
+    write(tmp_path, "jk-standards.yaml", "doc_roots:\n  - path: README.md\n")
+    assert main(["doc-taxonomy", "--root", str(tmp_path)]) == 1
+    assert "file=README.md," in capsys.readouterr().err

@@ -12,7 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from jk_standards import frontmatter, output
-from jk_standards.config import Config, iter_docs
+from jk_standards.config import Config, iter_docs, root_class
 
 
 def run(root: Path, cfg: Config) -> int:
@@ -24,8 +24,18 @@ def run(root: Path, cfg: Config) -> int:
     for path in targets:
         checked += 1
         rel = path.relative_to(root).as_posix()
-        klass = frontmatter.read_class(path.read_text(encoding="utf-8", errors="replace"))
-        if klass is None:
+        stated = root_class(root, cfg, path)
+        own = frontmatter.read_class(path.read_text(encoding="utf-8", errors="replace"))
+        klass = own or stated
+        if own and stated and own != stated:
+            output.error(
+                rel,
+                1,
+                f"Front matter says class '{own}' but the doc_roots entry says '{stated}'. "
+                f"State it in one place, or make them agree.",
+            )
+            errors += 1
+        elif klass is None:
             output.error(
                 rel,
                 1,

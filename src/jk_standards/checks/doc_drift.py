@@ -3,16 +3,18 @@
 Driven by a declarative drift map (YAML). Each mapping pairs source globs
 with the doc that describes them and a written reason. If the PR diff
 touches a mapped source, the PR must also touch the doc — or a commit in
-the range must carry a `Docs-Not-Affected: <reason>` trailer, putting the
-bypass justification in history right next to the change.
+the range must carry a `Docs-Not-Affected: <doc>: <reason>` trailer, putting
+the bypass justification in history right next to the change.
 
 Map hygiene (documented in the map file itself): don't map archived docs
 (frozen by definition) or generated docs (freshness-checked instead), and
 only map real, current, checkable claims.
 
-Note on bypass scope: any trailer in the range satisfies every triggered
-mapping — the trailer is a PR-level assertion, mirroring the original
-semantics this check was extracted from.
+Note on bypass scope: a trailer that names a mapped doc excuses that doc's
+mappings only. A trailer that names none is a range-level assertion and
+satisfies every triggered mapping, unless `doc_drift.require_named_trailers`
+is on, when it satisfies nothing. A trailer that names a path no mapping has
+is reported: a warning by default, an error when names are required.
 
 Deps-only manifests: files listed in `doc_drift.deps_only_manifests` (e.g.
 `site/package.json`) are excluded from triggering mappings when every changed
@@ -24,6 +26,7 @@ shaped. A Dependabot bump is not a taxonomy change; the mapping's signal is a
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from pathlib import Path
 
@@ -131,6 +134,50 @@ def _parse_cannot_drift(data: dict) -> list[dict]:
     return parsed
 
 
+# A trailer value that starts with something path-like: no whitespace, and
+# either a directory separator or a doc suffix, before a colon. "src: tidy" and
+# "refactor: no contract change" are ordinary reasons and do not match.
+_PATH_NAME_RE = re.compile(r"^(?P<name>[^\s:]*(?:/[^\s:]*|\.mdx?)):")
+
+
+@dataclass
+class _Trailers:
+    """The range's trailers, sorted by what each one may excuse."""
+
+    by_doc: dict[str, str] = field(default_factory=dict)  # doc -> trailer naming it
+    unnamed: list[str] = field(default_factory=list)
+    unmapped: list[tuple[str, str]] = field(default_factory=list)  # (name, trailer)
+    unreasoned: set[str] = field(default_factory=set)  # docs named without a reason
+
+    def excuse(self, doc: str, require_named: bool) -> str | None:
+        """The trailer that excuses ``doc``, or None."""
+        if doc in self.by_doc:
+            return self.by_doc[doc]
+        if require_named:
+            return None
+        general = self.unnamed + [trailer for _, trailer in self.unmapped]
+        return general[0] if general else None
+
+
+def _sort_trailers(lines: list[str], mapped: set[str]) -> _Trailers:
+    trailers = _Trailers()
+    for line in lines:
+        value = line.removeprefix(f"{TRAILER}:").strip()
+        # The mapped docs are known, so match them outright: a doc path may
+        # hold characters the path-like pattern does not accept.
+        doc = next((d for d in mapped if value == d or value.startswith(f"{d}:")), None)
+        if doc is not None:
+            if value[len(doc) + 1 :].strip():
+                trailers.by_doc.setdefault(doc, line)
+            else:
+                trailers.unreasoned.add(doc)
+        elif match := _PATH_NAME_RE.match(value):
+            trailers.unmapped.append((match["name"], line))
+        else:
+            trailers.unnamed.append(line)
+    return trailers
+
+
 def run(root: Path, cfg: Config, base: str | None = None) -> int:
     map_path = root / cfg.drift_map
     if not map_path.is_file():
@@ -149,7 +196,13 @@ def run(root: Path, cfg: Config, base: str | None = None) -> int:
         output.summary(f"doc-drift: no changes vs {base_ref} — trivially passes")
         return 0
 
+    for i, mapping in enumerate(mappings):
+        if not isinstance(mapping, dict) or "doc" not in mapping or "sources" not in mapping:
+            raise ConfigError(f"mappings entry {i} must have 'doc' and 'sources' keys")
+
+    require_named = cfg.require_named_trailers
     bypasses = gitutil.commit_trailers(root, base_ref, TRAILER)
+    trailers = _sort_trailers(bypasses, {str(mapping["doc"]) for mapping in mappings})
     if bypasses:
         output.summary(f"doc-drift: {TRAILER} trailer(s) found:")
         for bypass in bypasses:
@@ -168,18 +221,29 @@ def run(root: Path, cfg: Config, base: str | None = None) -> int:
         )
 
     errors = 0
-    satisfied = 0
-    for i, mapping in enumerate(mappings):
-        if not isinstance(mapping, dict) or "doc" not in mapping or "sources" not in mapping:
-            raise ConfigError(f"mappings entry {i} must have 'doc' and 'sources' keys")
+    satisfied: list[str] = []
+    for name, trailer in trailers.unmapped:
+        message = f"'{trailer}' names {name!r}, which no mapping has"
+        if require_named:
+            output.error(
+                cfg.drift_map, 1, f"{message} — reword that commit message to name a mapped doc."
+            )
+            errors += 1
+        else:
+            output.warning(cfg.drift_map, 1, f"{message} — treated as a trailer that names no doc.")
+
+    for mapping in mappings:
         doc = mapping["doc"]
         triggered = sorted(
             {f for pattern in mapping["sources"] for f in _matches(pattern, changed, deps_only)}
         )
         if not triggered:
             continue
-        if doc in changed_set or bypasses:
-            satisfied += 1
+        if doc in changed_set:
+            satisfied.append(f"{doc}: changed in the range")
+            continue
+        if excuse := trailers.excuse(doc, require_named):
+            satisfied.append(f"{doc}: excused by '{excuse}'")
             continue
         shown = ", ".join(triggered[:5])
         more = f" (+{len(triggered) - 5} more)" if len(triggered) > 5 else ""
@@ -195,19 +259,28 @@ def run(root: Path, cfg: Config, base: str | None = None) -> int:
                 f" Note: {doc} carries a dated Status anchor — a substantive "
                 f"edit must also refresh it (status-prose)."
             )
+        trailer_note = ""
+        if doc in trailers.unreasoned:
+            trailer_note = f" A trailer names {doc} but gives no reason, so it excuses nothing."
+        elif require_named and trailers.unnamed:
+            trailer_note = " A trailer that names no doc excuses nothing here."
         output.error(
             doc,
             1,
             f"Doc drift: change touches {shown}{more} but not {doc!r}. "
             f"Reason: {mapping.get('reason', 'mapped source')} — update {doc} "
-            f"or add a '{TRAILER}: <reason>' trailer to any commit in the range."
-            f"{anchor_note}",
+            f"or add a '{TRAILER}: {doc}: <reason>' trailer; a new commit in the range is enough."
+            f"{trailer_note}{anchor_note}",
         )
         errors += 1
 
+    if satisfied:
+        output.summary("doc-drift: mapping(s) satisfied:")
+        for line in satisfied:
+            output.summary(f"  {line}")
     if errors == 0:
         if satisfied:
-            output.summary(f"doc-drift: {satisfied} mapping(s) triggered, all satisfied")
+            output.summary(f"doc-drift: {len(satisfied)} mapping(s) triggered, all satisfied")
         else:
             output.summary("doc-drift: no mapped sources touched")
     return errors

@@ -72,6 +72,8 @@
           "extensions": [
             ".md"
           ],
+          "implicit": true,
+          "klass": null,
           "path": "docs"
         }
       ],
@@ -210,6 +212,12 @@
       "has_default_factory": true,
       "name": "release_pin_untagged_versions",
       "type": "list[str]"
+    },
+    {
+      "default": false,
+      "has_default_factory": false,
+      "name": "require_named_trailers",
+      "type": "bool"
     },
     {
       "default": null,

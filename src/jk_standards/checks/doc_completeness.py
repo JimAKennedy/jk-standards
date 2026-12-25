@@ -21,9 +21,9 @@ from pathlib import Path
 
 import yaml
 
-from jk_standards import frontmatter, output
+from jk_standards import output
 from jk_standards.checks import doc_drift
-from jk_standards.config import Config, ConfigError, iter_docs
+from jk_standards.config import Config, ConfigError, doc_class, iter_docs
 
 
 def run(root: Path, cfg: Config) -> int:
@@ -63,7 +63,7 @@ def run(root: Path, cfg: Config) -> int:
         rel = path.relative_to(root).as_posix()
         if exempt_classes:
             text = path.read_text(encoding="utf-8", errors="replace")
-            if frontmatter.read_class(text) in exempt_classes:
+            if doc_class(root, cfg, path, text) in exempt_classes:
                 exempted += 1
                 continue
         checked += 1

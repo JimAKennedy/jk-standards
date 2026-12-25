@@ -6,7 +6,7 @@ description: Every check the toolkit ships — rule, mechanism, and escape hatch
 
 import checksData from '../../../generated/checks.json';
 
-Status: current (2026-12-16)
+Status: current (2026-12-24)
 
 Each check is exposed as a CLI subcommand (`jk-standards <name>`), and the
 doc-facing ones also ship as pre-commit hooks. All checks emit
@@ -39,6 +39,11 @@ Every doc under the configured roots must carry YAML front-matter
 `gated`, `archived`). A doc with no front-matter fails
 [verified: test_checks::test_missing_class_flagged], as does an unknown
 class value [verified: test_checks::test_invalid_class_flagged].
+
+A `doc_roots` entry that names one file may state the class instead
+[verified: test_checks::test_root_class_satisfies_taxonomy_without_front_matter].
+If the doc also has front matter and the two disagree, the check fails
+[verified: test_checks::test_root_class_disagreeing_with_front_matter_is_flagged].
 
 The class is the contract the other checks key off: gated docs are linted
 and drift-mapped, archived docs are exempt, generated docs are
@@ -158,11 +163,23 @@ test files, `filestem::test_name` for pytest.
 
 ## generated-freshness
 
-For each configured (doc, command) pair the check snapshots the tracked
-content, runs the generator, diffs, and restores the snapshot — a stale doc
-is flagged and the working tree is left untouched
+The check snapshots every configured doc, runs each distinct generator
+command once, compares the docs that name it, and restores the snapshots — a
+stale doc is flagged and the configured docs are left as they were
 [verified: test_checks::test_stale_generated_doc_flagged_and_restored]; a
 fresh doc passes [verified: test_checks::test_fresh_generated_doc_passes].
+
+Entries may share a command that writes several docs. Drift in any one of
+them is reported
+[verified: test_checks::test_generated_docs_sharing_a_command_each_report_drift],
+and the command runs once
+[verified: test_checks::test_generated_shared_command_runs_once]. The docs are
+restored when a generator fails
+[verified: test_checks::test_failing_generator_restores_every_doc_and_reports_each]
+or is interrupted
+[verified: test_checks::test_interrupted_generator_restores_every_doc] too.
+Only the configured docs are restored: any other file a generator writes is
+left as the generator wrote it, so list every doc it produces.
 
 ## doc-drift
 
@@ -174,12 +191,33 @@ Touching the doc in the same range satisfies the mapping
 [verified: test_doc_drift::test_source_change_with_doc_passes], unmapped
 changes pass untouched
 [verified: test_doc_drift::test_unmapped_change_passes], and a
-`Docs-Not-Affected: <reason>` commit trailer bypasses with the
-justification recorded in history
-[verified: test_doc_drift::test_trailer_bypasses].
+`Docs-Not-Affected: <doc>: <reason>` commit trailer excuses the mappings for
+that doc, with the justification recorded in history, and no others
+[verified: test_doc_drift::test_named_trailer_excuses_only_its_doc]. Write one
+trailer per doc
+[verified: test_doc_drift::test_each_doc_can_have_its_own_trailer]. A trailer
+that names a doc but gives no reason excuses nothing
+[verified: test_doc_drift::test_named_trailer_without_a_reason_excuses_nothing].
 
-The trailer is a range-level assertion: one trailer satisfies every
-triggered mapping in the PR.
+A trailer that names no doc, `Docs-Not-Affected: <reason>`, is a range-level
+assertion: by default it satisfies every triggered mapping
+[verified: test_doc_drift::test_unnamed_trailer_excuses_everything_by_default].
+That can excuse a doc nobody thought about, so
+`doc_drift.require_named_trailers: true` makes such a trailer satisfy nothing
+[verified: test_doc_drift::test_unnamed_trailer_excuses_nothing_when_names_are_required].
+Turning it on does not mean rewriting commits already in the range: named
+trailers on a new commit are enough
+[verified: test_doc_drift::test_new_named_trailers_fix_an_old_unnamed_one].
+
+A trailer that names a path no mapping has is probably a typo. By default it
+is a warning, and the trailer counts as one that names no doc
+[verified: test_doc_drift::test_trailer_naming_an_unmapped_doc_warns_by_default].
+When names are required it is an error
+[verified: test_doc_drift::test_trailer_naming_an_unmapped_doc_is_an_error_when_names_are_required],
+and the only fix is to reword that commit message, because the trailer stays
+in the range. For each mapping it triggers, the output says whether the doc
+changed or which trailer excused it
+[verified: test_doc_drift::test_output_says_what_satisfied_each_mapping].
 
 Manifests listed in `doc_drift.deps_only_manifests` are excluded from
 triggering mappings when every changed line is a dependency pin — a
@@ -923,6 +961,14 @@ pass does not rediscover it as an omission
 [verified: test_ledger::test_depends_on_unknown_slice_flagged]; a declared ID
 resolves rather than being reported as unknown
 [verified: test_ledger::test_depends_on_declared_slice_passes].
+
+**Waiting.** `Waits for` names something outside the ledger, in prose
+[verified: test_ledger::test_waits_for_is_prose]. The check cannot tell whether
+it has happened, so it checks only the record: neither `Waits for` nor
+`Waited for` may be empty
+[verified: test_ledger::test_waiting_keys_must_say_what_for], and a `done`
+slice that still has `Waits for` is flagged
+[verified: test_ledger::test_done_slice_that_still_waits_flagged].
 
 **Definition of done.** Every slice carries a non-empty checklist
 [verified: test_ledger::test_slice_without_definition_of_done_flagged] — a

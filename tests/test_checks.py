@@ -4,11 +4,14 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from jk_standards.checks import (
     action_pinning,
     behavioral_claims,
     boundaries,
     count_drift,
+    doc_completeness,
     doc_taxonomy,
     file_line_refs,
     generated_freshness,
@@ -21,6 +24,7 @@ from jk_standards.config import (
     BoundaryRule,
     ClaimSource,
     Config,
+    ConfigError,
     DocRoot,
     GeneratedDoc,
     SnippetMarkerSyntax,
@@ -377,6 +381,85 @@ def test_fresh_generated_doc_passes(tmp_path):
     write(tmp_path, "docs/gen.md", "fresh\n")
     cfg = Config(generated=[GeneratedDoc("docs/gen.md", "printf 'fresh\\n' > docs/gen.md")])
     assert generated_freshness.run(tmp_path, cfg) == 0
+
+
+def shared_generator(tmp_path, a: str, b: str, command: str | None = None) -> Config:
+    """Two generated docs written by one command, which also logs each run."""
+    write(tmp_path, "a.md", a)
+    write(tmp_path, "b.md", b)
+    command = command or "echo new > a.md; echo new > b.md; echo run >> runs.log"
+    return Config(generated=[GeneratedDoc("a.md", command), GeneratedDoc("b.md", command)])
+
+
+def generated_bytes(root) -> dict[str, bytes | None]:
+    paths = {name: root / name for name in ("a.md", "b.md")}
+    return {name: p.read_bytes() if p.exists() else None for name, p in paths.items()}
+
+
+@pytest.mark.parametrize("stale", ["a.md", "b.md"])
+def test_generated_docs_sharing_a_command_each_report_drift(tmp_path, capsys, stale):
+    """#153: the second doc's drift was compared with its own regenerated text."""
+    cfg = shared_generator(
+        tmp_path, *("old\n" if n == stale else "new\n" for n in ("a.md", "b.md"))
+    )
+    before = generated_bytes(tmp_path)
+
+    assert generated_freshness.run(tmp_path, cfg) == 1
+    assert f"file={stale}," in capsys.readouterr().err
+    assert generated_bytes(tmp_path) == before
+
+
+def test_generated_shared_command_runs_once(tmp_path):
+    cfg = shared_generator(tmp_path, "new\n", "new\n")
+    assert generated_freshness.run(tmp_path, cfg) == 0
+    assert (tmp_path / "runs.log").read_text().splitlines() == ["run"]
+
+
+def test_failing_generator_restores_every_doc_and_reports_each(tmp_path, capsys):
+    cfg = shared_generator(tmp_path, "one\n", "two\n", "echo x > a.md; echo x > b.md; exit 3")
+    before = generated_bytes(tmp_path)
+
+    assert generated_freshness.run(tmp_path, cfg) == 2
+    assert capsys.readouterr().err.count("generator failed") == 2
+    assert generated_bytes(tmp_path) == before
+
+
+def test_generator_that_writes_another_entrys_doc_does_not_hide_its_drift(tmp_path, capsys):
+    """Different commands, same overlap: the first one regenerates the second's doc."""
+    cfg = shared_generator(tmp_path, "new\n", "old\n")
+    cfg.generated[1] = GeneratedDoc("b.md", "echo new > b.md")
+
+    assert generated_freshness.run(tmp_path, cfg) == 1
+    assert "file=b.md," in capsys.readouterr().err
+    assert (tmp_path / "b.md").read_text() == "old\n"
+
+
+def test_missing_generated_doc_is_reported_and_stays_missing(tmp_path, capsys):
+    cfg = shared_generator(tmp_path, "new\n", "new\n")
+    (tmp_path / "b.md").unlink()
+
+    assert generated_freshness.run(tmp_path, cfg) == 1
+    assert "generated doc missing" in capsys.readouterr().err
+    assert generated_bytes(tmp_path) == {"a.md": b"new\n", "b.md": None}
+
+
+def test_generator_that_deletes_its_doc_is_drift(tmp_path):
+    cfg = shared_generator(tmp_path, "a\n", "b\n", "rm a.md; echo b > b.md")
+    assert generated_freshness.run(tmp_path, cfg) == 1
+    assert generated_bytes(tmp_path) == {"a.md": b"a\n", "b.md": b"b\n"}
+
+
+def test_interrupted_generator_restores_every_doc(tmp_path, monkeypatch):
+    cfg = shared_generator(tmp_path, "one\n", "two\n")
+
+    def interrupted(*args, **kwargs):
+        (tmp_path / "a.md").write_text("half")
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(generated_freshness.subprocess, "run", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        generated_freshness.run(tmp_path, cfg)
+    assert generated_bytes(tmp_path) == {"a.md": b"one\n", "b.md": b"two\n"}
 
 
 # --- snippet-regions --------------------------------------------------------
@@ -1115,3 +1198,95 @@ def test_worktree_arm_respects_tolerance_window(tmp_path):
     cfg = Config()
     cfg.status_date_tolerance_days = 7
     assert status_prose.run(root, cfg, base=None) == 0
+
+
+# --- doc roots of the checks that walk their own (#155) ----------------------
+
+
+def test_snippet_regions_file_root_is_scanned(tmp_path):
+    write(tmp_path, "src/a.sh", "# region:real\n")
+    write(tmp_path, "README.md", "See region:nope in the source.\n")
+    cfg = snippet_config()
+    cfg.snippet_doc_roots = [DocRoot("README.md")]
+    assert snippet_regions.run(tmp_path, cfg) == 1
+
+
+def test_provenance_file_root_is_scanned(tmp_path):
+    write(tmp_path, BIB, '<a id="ref-real"></a> A work.\n')
+    write(tmp_path, "README.md", "A claim [1](#ref-missing).\n")
+    cfg = _provenance_config(provenance_doc_roots=[DocRoot("README.md")])
+    assert research_provenance.run(tmp_path, cfg) == 1
+
+
+def test_checks_with_their_own_roots_refuse_a_missing_one(tmp_path):
+    write(tmp_path, "src/a.sh", "# region:real\n")
+    write(tmp_path, BIB, '<a id="ref-real"></a> A work.\n')
+    snippets = snippet_config()
+    snippets.snippet_doc_roots = [DocRoot("nonexistent")]
+    with pytest.raises(ConfigError, match="'nonexistent'"):
+        snippet_regions.run(tmp_path, snippets)
+    provenance = _provenance_config(provenance_doc_roots=[DocRoot("nonexistent")])
+    with pytest.raises(ConfigError, match="'nonexistent'"):
+        research_provenance.run(tmp_path, provenance)
+
+
+# --- a class stated on a file root (#155) ------------------------------------
+
+
+def _classed_readme(tmp_path, klass: str | None, text: str, **overrides) -> Config:
+    write(tmp_path, "README.md", text)
+    return Config(doc_roots=[DocRoot("README.md", klass=klass)], **overrides)
+
+
+def test_root_class_satisfies_taxonomy_without_front_matter(tmp_path):
+    assert doc_taxonomy.run(tmp_path, _classed_readme(tmp_path, "gated", "# R\n")) == 0
+    assert doc_taxonomy.run(tmp_path, _classed_readme(tmp_path, None, "# R\n")) == 1
+
+
+def test_root_class_outside_the_vocabulary_is_flagged(tmp_path, capsys):
+    assert doc_taxonomy.run(tmp_path, _classed_readme(tmp_path, "gatde", "# R\n")) == 1
+    assert "gatde" in capsys.readouterr().err
+
+
+def test_root_class_disagreeing_with_front_matter_is_flagged(tmp_path, capsys):
+    text = "---\nclass: archived\n---\n# R\n"
+    assert doc_taxonomy.run(tmp_path, _classed_readme(tmp_path, "archived", text)) == 0
+    assert doc_taxonomy.run(tmp_path, _classed_readme(tmp_path, "gated", text)) == 1
+    err = capsys.readouterr().err
+    assert "'archived'" in err
+    assert "'gated'" in err
+
+
+def test_root_class_is_honoured_by_status_prose(tmp_path):
+    text = "Status: shipped\n"  # undated, so a gated doc fails
+    assert status_prose.run(tmp_path, _classed_readme(tmp_path, "gated", text)) == 1
+    assert status_prose.run(tmp_path, _classed_readme(tmp_path, "archived", text)) == 0
+
+
+def test_root_class_is_honoured_by_count_drift(tmp_path):
+    triggers = {"count_triggers": [r"checks?\s+ship"]}
+    text = "12 checks ship today.\n"
+    assert count_drift.run(tmp_path, _classed_readme(tmp_path, "gated", text, **triggers)) == 1
+    assert count_drift.run(tmp_path, _classed_readme(tmp_path, "archived", text, **triggers)) == 0
+
+
+def test_root_class_is_honoured_by_doc_completeness(tmp_path):
+    write(tmp_path, ".github/docs-drift-map.yml", "version: 1\n")
+    assert doc_completeness.run(tmp_path, _classed_readme(tmp_path, "gated", "# R\n")) == 1
+    assert doc_completeness.run(tmp_path, _classed_readme(tmp_path, "archived", "# R\n")) == 0
+
+
+def test_root_class_is_honoured_by_research_provenance(tmp_path):
+    _write_bib(tmp_path, "ref-real")
+    text = "A claim [1](#ref-missing).\n"
+    bib = {"provenance_bib_file": BIB}
+    assert research_provenance.run(tmp_path, _classed_readme(tmp_path, "gated", text, **bib)) == 1
+    assert (
+        research_provenance.run(tmp_path, _classed_readme(tmp_path, "archived", text, **bib)) == 0
+    )
+
+
+def test_class_on_a_directory_root_is_a_config_error(tmp_path):
+    write(tmp_path, "docs/a.md", "# A\n")
+    with pytest.raises(ConfigError, match="'docs'.*class"):
+        doc_taxonomy.run(tmp_path, Config(doc_roots=[DocRoot("docs", klass="gated")]))

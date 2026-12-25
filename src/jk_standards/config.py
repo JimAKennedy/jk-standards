@@ -14,7 +14,7 @@ from pathlib import Path
 
 import yaml
 
-from jk_standards import output
+from jk_standards import frontmatter, output
 
 DEFAULT_CONFIG_NAME = "jk-standards.yaml"
 
@@ -24,6 +24,8 @@ DEFAULT_CONFIG_NAME = "jk-standards.yaml"
 # times; deduping by root keeps it to one line per run while still emitting for
 # every distinct root (each test's tmp_path is unique, so tests see the line).
 _fail_open_reported: set[str] = set()
+# The same dedupe, per (root, doc), for a file root that git does not track.
+_untracked_root_reported: set[tuple[str, str]] = set()
 
 
 class ConfigError(Exception):
@@ -53,8 +55,19 @@ class DeclaredSecret:
 
 @dataclass
 class DocRoot:
+    """A directory of docs, or one doc named outright.
+
+    ``extensions`` select files under a directory; a root that is a file is
+    that one doc whatever its suffix. ``klass`` (YAML ``class:``) states the
+    lifecycle class of a file root, for a doc such as a README whose front
+    matter would show. ``implicit`` marks the built-in default, which may be
+    absent because nobody wrote it.
+    """
+
     path: str
     extensions: list[str] = field(default_factory=lambda: [".md"])
+    klass: str | None = None
+    implicit: bool = field(default=False, compare=False)
 
 
 @dataclass
@@ -113,7 +126,7 @@ class SnippetMarkerSyntax:
 
 @dataclass
 class Config:
-    doc_roots: list[DocRoot] = field(default_factory=lambda: [DocRoot("docs")])
+    doc_roots: list[DocRoot] = field(default_factory=lambda: [DocRoot("docs", implicit=True)])
     exempt_dirs: list[str] = field(default_factory=list)
     taxonomy_classes: list[str] = field(default_factory=lambda: ["generated", "gated", "archived"])
     taxonomy_extra_files: list[str] = field(default_factory=list)
@@ -148,6 +161,10 @@ class Config:
     count_triggers: list[str] = field(default_factory=list)
     drift_map: str = ".github/docs-drift-map.yml"
     deps_only_manifests: list[str] = field(default_factory=list)
+
+    # doc-drift: when true, a Docs-Not-Affected trailer must name the doc it
+    # excuses; one that names none satisfies no mapping.
+    require_named_trailers: bool = False
     generated: list[GeneratedDoc] = field(default_factory=list)
     claim_sources: list[ClaimSource] = field(default_factory=list)
     action_pin_workflow_dir: str = ".github/workflows"
@@ -247,6 +264,29 @@ def _require(mapping: dict, key: str, context: str) -> object:
     return mapping[key]
 
 
+def _parse_doc_roots(entries: list, context: str, classed: bool = False) -> list[DocRoot]:
+    """Parse a ``doc_roots`` list.
+
+    Only the top-level list (``classed``) may state a class. The lists that
+    belong to one check read MDX pages by default as well.
+    """
+    default_extensions = [".md"] if classed else [".md", ".mdx"]
+    roots = []
+    for d in entries:
+        path = str(_require(d, "path", f"{context} entry"))
+        klass = d.get("class")
+        if "class" in d:
+            if not classed:
+                raise ConfigError(
+                    f"{context} entry {path!r}: class belongs on the top-level doc_roots entry"
+                )
+            if not isinstance(klass, str) or not klass:
+                raise ConfigError(f"{context} entry {path!r}: class must be a class name")
+        extensions = [str(e) for e in d.get("extensions", default_extensions)]
+        roots.append(DocRoot(path=path, extensions=extensions, klass=klass))
+    return roots
+
+
 def load_config(root: Path, config_path: Path | None = None) -> Config:
     path = config_path or root / DEFAULT_CONFIG_NAME
     if not path.exists():
@@ -257,13 +297,7 @@ def load_config(root: Path, config_path: Path | None = None) -> Config:
 
     cfg = Config()
     if "doc_roots" in data:
-        cfg.doc_roots = [
-            DocRoot(
-                path=str(_require(d, "path", "doc_roots entry")),
-                extensions=[str(e) for e in d.get("extensions", [".md"])],
-            )
-            for d in data["doc_roots"]
-        ]
+        cfg.doc_roots = _parse_doc_roots(data["doc_roots"], "doc_roots", classed=True)
     cfg.exempt_dirs = [str(d) for d in data.get("exempt_dirs", [])]
 
     taxonomy = data.get("taxonomy", {})
@@ -297,6 +331,10 @@ def load_config(root: Path, config_path: Path | None = None) -> Config:
     cfg.deps_only_manifests = [
         str(f) for f in data.get("doc_drift", {}).get("deps_only_manifests", [])
     ]
+    named = data.get("doc_drift", {}).get("require_named_trailers", False)
+    if not isinstance(named, bool):
+        raise ConfigError(f"doc_drift.require_named_trailers must be true or false, got {named!r}")
+    cfg.require_named_trailers = named
     cfg.generated = [
         GeneratedDoc(
             doc=str(_require(g, "doc", "generated entry")),
@@ -335,13 +373,9 @@ def load_config(root: Path, config_path: Path | None = None) -> Config:
         cfg.workflow_concurrency_ref_tokens = [str(t) for t in workflow_concurrency["ref_tokens"]]
 
     snippet = data.get("snippet_regions", {})
-    cfg.snippet_doc_roots = [
-        DocRoot(
-            path=str(_require(d, "path", "snippet_regions.doc_roots entry")),
-            extensions=[str(e) for e in d.get("extensions", [".md", ".mdx"])],
-        )
-        for d in snippet.get("doc_roots", [])
-    ]
+    cfg.snippet_doc_roots = _parse_doc_roots(
+        snippet.get("doc_roots", []), "snippet_regions.doc_roots"
+    )
     cfg.snippet_source_roots = [
         SourceRoot(
             path=str(_require(s, "path", "snippet_regions.source_roots entry")),
@@ -363,13 +397,9 @@ def load_config(root: Path, config_path: Path | None = None) -> Config:
         provenance.get("anchor_pattern", cfg.provenance_anchor_pattern)
     )
     cfg.provenance_phrase = str(provenance.get("phrase", cfg.provenance_phrase))
-    cfg.provenance_doc_roots = [
-        DocRoot(
-            path=str(_require(d, "path", "research_provenance.doc_roots entry")),
-            extensions=[str(e) for e in d.get("extensions", [".md", ".mdx"])],
-        )
-        for d in provenance.get("doc_roots", [])
-    ]
+    cfg.provenance_doc_roots = _parse_doc_roots(
+        provenance.get("doc_roots", []), "research_provenance.doc_roots"
+    )
 
     cfg.boundaries = [
         BoundaryRule(
@@ -588,6 +618,57 @@ def _module_min_percent(value: object) -> int | None:
     return value
 
 
+def walk_doc_roots(root: Path, cfg: Config, roots: list[DocRoot]) -> list[Path]:
+    """Every doc under ``roots``, each listed once, in root order.
+
+    A root that is a file is that one doc: it was named outright, so neither
+    its extension nor ``exempt_dirs`` filters it out. A root that is a
+    directory is searched recursively. A root that is neither is a
+    :class:`ConfigError`, because a check that skipped it would report success
+    for docs it never opened; only the built-in default root is excused.
+    """
+    out: dict[Path, None] = {}
+    for doc_root in roots:
+        base = root / doc_root.path
+        if base.is_file():
+            out[base] = None
+            continue
+        if not base.is_dir():
+            if doc_root.implicit:
+                continue
+            raise ConfigError(
+                f"doc root {doc_root.path!r} does not exist — correct or remove the "
+                f"doc_roots entry (git does not keep an empty directory)"
+            )
+        if doc_root.klass is not None:
+            raise ConfigError(
+                f"doc root {doc_root.path!r} is a directory, so it cannot state a class — "
+                f"class: is for a root that is one file"
+            )
+        for path in sorted(base.rglob("*")):
+            if not path.is_file():
+                continue
+            if not any(path.name.endswith(ext) for ext in doc_root.extensions):
+                continue
+            if any(path.relative_to(root).as_posix().startswith(d) for d in cfg.exempt_dirs):
+                continue
+            out[path] = None
+    return list(out)
+
+
+def root_class(root: Path, cfg: Config, path: Path) -> str | None:
+    """The class a file root states for ``path``, or None when none does."""
+    for doc_root in cfg.doc_roots:
+        if doc_root.klass is not None and root / doc_root.path == path:
+            return doc_root.klass
+    return None
+
+
+def doc_class(root: Path, cfg: Config, path: Path, text: str) -> str | None:
+    """A doc's lifecycle class: its own front matter, else its file root's class."""
+    return frontmatter.read_class(text) or root_class(root, cfg, path)
+
+
 def iter_docs(root: Path, cfg: Config) -> list[Path]:
     """All git-tracked doc files under the configured doc roots, exempt dirs removed.
 
@@ -605,26 +686,26 @@ def iter_docs(root: Path, cfg: Config) -> list[Path]:
     # sidesteps any import-cycle risk on the zero-dependency load path.
     from jk_standards import gitutil
 
-    out: list[Path] = []
-    for doc_root in cfg.doc_roots:
-        base = root / doc_root.path
-        if not base.is_dir():
-            continue
-        for path in sorted(base.rglob("*")):
-            if not path.is_file():
-                continue
-            if not any(path.name.endswith(ext) for ext in doc_root.extensions):
-                continue
-            rel = path.relative_to(root).as_posix()
-            if any(rel.startswith(d) for d in cfg.exempt_dirs):
-                continue
-            out.append(path)
-
+    out = walk_doc_roots(root, cfg, cfg.doc_roots)
     tracked = gitutil.tracked_paths(root)
     if tracked is None:
         _report_fail_open(root)
         return out
+    for doc_root in cfg.doc_roots:
+        path = root / doc_root.path
+        rel = path.relative_to(root).as_posix()  # drops a leading "./"
+        if path.is_file() and rel not in tracked:
+            _report_untracked_root(root, rel)
     return [p for p in out if p.relative_to(root).as_posix() in tracked]
+
+
+def _report_untracked_root(root: Path, path: str) -> None:
+    """Say, once per run, that a doc named outright is not being checked."""
+    key = (str(root), path)
+    if key in _untracked_root_reported:
+        return
+    _untracked_root_reported.add(key)
+    output.summary(f"iter_docs: {path} is a doc root but git does not track it — not checked")
 
 
 def _report_fail_open(root: Path) -> None:

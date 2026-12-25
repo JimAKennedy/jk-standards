@@ -28,7 +28,8 @@ the state below may be wrong, and list the violations first.
 From the ledger itself:
 
 - **Milestones** — ID, title, status, branch.
-- **Slices** — ID, title, status, dependencies, plan, validation tokens.
+- **Slices** — ID, title, status, dependencies, what it `Waits for`, plan,
+  validation tokens.
 - **Rows** — counted per slice by status.
 
 ## 4. Reconcile with the tree
@@ -70,8 +71,12 @@ Drift: evidence/M001-S01.md names commit a1b2c3d, which is not on this branch.
 Rules for the report:
 
 - **Next** is the first slice whose status is `open` or `in-progress` and whose
-  `Depends` are all `done` or `accepted`. If several qualify, name the
-  lowest-numbered and say the others are also ready.
+  `Depends` are all `done` or `accepted`, and which has no `Waits for` line.
+  If several qualify, name the lowest-numbered and say the others are also
+  ready.
+- A slice with a `Waits for` line is shown as `waits for <what>`, never as next.
+  If nothing else is ready, the next action is a person's: confirm that it has
+  arrived, then rename the key to `Waited for` and add what satisfied it.
 - If the next slice has no `Plan`, the next action is to plan it; if it has one
   with unchecked steps, the next action is to execute it; if every slice is
   `done`, the next action is to ship or close the milestone.

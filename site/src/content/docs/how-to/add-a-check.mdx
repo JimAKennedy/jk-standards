@@ -127,8 +127,8 @@ escape hatches. The `doc-drift` check will fail the PR otherwise —
 so a change to check source without a change to the doc trips the gate.
 
 If the change genuinely doesn't affect the doc (a rename, a formatting
-fix), add a `Docs-Not-Affected: <reason>` trailer to any commit in the
-PR range.
+fix), add a `Docs-Not-Affected: docs/checks.md: <reason>` trailer to any
+commit in the PR range, and one more for each other doc the check names.
 
 ## What you shipped
 

@@ -147,6 +147,13 @@ prose beneath the milestone. Only real dependencies — "these two touch the sam
 paragraph" is real; "it feels tidier" is not, and over-constraining the graph
 is what makes a programme serialise for no reason.
 
+When a slice cannot start until something outside the ledger has happened (a
+release published, a decision taken, another team's change merged), give it a
+`Waits for` line that says what, concretely enough that someone can tell
+whether it has arrived. `Depends` cannot express this, because it names slices
+only, and prose elsewhere in the ledger does not stop a command from starting
+the slice.
+
 ## 6. Write it
 
 Write `docs/plans/<slug>/ledger.md` (slug from the argument, else proposed and

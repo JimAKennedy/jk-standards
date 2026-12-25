@@ -29,7 +29,8 @@ re-issuing `/jk:auto` recomputes its position from the files — including after
    - A PR is already open or merged for the branch → point at `/jk:ship` or
      `/jk:close` respectively, and stop.
 4. Announce the milestone, its slices and their states, and what this run
-   intends to do, before doing any of it.
+   intends to do, before doing any of it. Name each slice with a `Waits for`
+   line and what it waits for: this run passes over it.
 5. When the ledger's `Source:` names a spec system's change directory
    (worked example: OpenSpec's `openspec/changes/<id>/`) and that system's
    CLI is not on PATH, say so once with the install pointer (for OpenSpec:
@@ -77,6 +78,10 @@ re-reviewed at the gate in section 5. At each boundary: if the next slice is
 unplanned, plan it now from the recorded decisions; if a deferred question
 waits there, stop and ask it first.
 
+A slice with a `Waits for` line is not started or planned: pass over it, as
+`/jk:next` does, and carry on with the next ready slice. When only waiting
+slices, or slices that depend on them, are left, that is a halt.
+
 Everything else in `/jk:next` binds exactly as written: test-first, follow the
 plan's steps, one task per commit with trailers, full validation before any
 claim, evidence appended, `jk-standards ledger` before each commit.
@@ -97,6 +102,9 @@ Stop, report precisely, and end the run — never guess past — on any of:
   scope
 - a question section 2 did not anticipate and did not defer
 - anything that would widen a slice
+- no slice is ready because the ones left have a `Waits for` line, or depend on
+  one that does — name each and what it waits for. The milestone is not
+  finished, so there is no report to write yet
 
 The report of a halt names the milestone, slice, task, and the exact thing a
 human must decide or fix. After they do, re-issuing `/jk:auto` resumes from

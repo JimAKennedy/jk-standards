@@ -60,6 +60,30 @@ and `action_pin_extensions` — from an `action_pinning:` section
 optional. See the [checks reference](/reference/checks/#action-pinning) for
 the rule those fields tune.
 
+A `doc_roots` entry names a directory, searched recursively for its
+`extensions`, or a single file such as `README.md`, which is checked whatever
+its suffix. An entry you wrote that does not exist is a config error (exit 2)
+that names it: a check that skipped it would report success for docs it never
+opened. Git does not keep empty directories, so a root that only fills up
+during a build is missing in a fresh checkout. When no `doc_roots` are
+configured, the default `docs/` may be absent. A file root that git does not
+track is not checked, and the output says so. The `doc_roots` under
+`snippet_regions:` and `research_provenance:` follow the same rules for files
+and missing entries.
+
+A file root may also state its lifecycle class, for a doc such as a README
+whose front matter would show on the page it is read from:
+`{path: README.md, class: gated}`. Every check that reads a doc's class uses
+it when the doc has no front matter of its own. When both are present and
+disagree, `doc-taxonomy` fails. `class:` on a directory, or in the
+`doc_roots` of a single check, is a config error.
+
+The `require_named_trailers` field is read from a `doc_drift:` section (a
+boolean, default `false`). When `true`, a `Docs-Not-Affected` trailer must name
+the doc it excuses, and one that names none satisfies no mapping. Any value
+that is not a boolean raises a config error surfaced as exit 2. See the
+[checks reference](/reference/checks/#doc-drift) for the trailer's form.
+
 The `status_date_tolerance_days` field is read from a `status_prose:` section
 (`date_tolerance_days` key, a non-negative int, default `0`) and tunes the
 accuracy arm of the `status-prose` check. The accuracy arm is diff-scoped like

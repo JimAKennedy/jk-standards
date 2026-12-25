@@ -73,6 +73,51 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   observed to carry `WorkloadIdentityCredentials`. The previous floor was
   0.40.
 
+- **doc-drift: a `Docs-Not-Affected` trailer can name the doc it excuses**
+  (`src/jk_standards/checks/doc_drift.py`, `src/jk_standards/config.py`;
+  closes [#154](https://github.com/JimAKennedy/jk-standards/issues/154)):
+  `Docs-Not-Affected: docs/a.md: <reason>` satisfies the mappings for that doc
+  only. `doc_drift.require_named_trailers`, off by default, makes a trailer
+  that names no doc satisfy nothing. The output now says what satisfied each
+  mapping. **With the setting off, one thing changes:** a trailer that
+  already starts with a mapped doc's path and a colon used to excuse every
+  mapping, and now excuses that doc alone. A path that no mapping has gives a
+  warning.
+- **This repository requires named trailers** (`jk-standards.yaml`), and the
+  `doc-anti-drift` skill teaches the named form.
+
+- **ledger: a slice can say that it waits for something outside the ledger**
+  (`src/jk_standards/checks/ledger.py`, `docs/ledger-standard.md`,
+  `commands/`; closes
+  [#156](https://github.com/JimAKennedy/jk-standards/issues/156)):
+  `**Waits for:**` holds prose, and the `/jk:*` commands do not start a slice
+  that has it. A person records arrival by renaming the key to
+  `**Waited for:**` and adding what satisfied it. The check refuses either key
+  empty, and a `done` slice that still waits.
+
+### Fixed
+
+- **generated-freshness sees drift in every doc a shared generator writes**
+  (`src/jk_standards/checks/generated_freshness.py`; closes
+  [#153](https://github.com/JimAKennedy/jk-standards/issues/153)): when two
+  entries shared a command, drift in the second doc passed unreported and the
+  check left the working tree modified. Every configured doc is now
+  snapshotted before any generator runs and restored after each one, and a
+  shared command runs once.
+- **A doc root that is a file, or that does not exist, is no longer ignored**
+  (`src/jk_standards/config.py`; closes
+  [#155](https://github.com/JimAKennedy/jk-standards/issues/155)): a
+  `doc_roots` entry may name a single file such as `README.md`, and an entry
+  that does not exist is a config error (exit 2) naming it. The same applies
+  to the roots of `snippet_regions` and `research_provenance`. **On upgrade,
+  a config with a mistyped or stale root starts to fail**; its docs were not
+  being checked. The built-in default `docs/` may still be absent.
+- **A file root may state its own class** (`src/jk_standards/config.py`,
+  `src/jk_standards/checks/doc_taxonomy.py`; also
+  [#155](https://github.com/JimAKennedy/jk-standards/issues/155)):
+  `{path: README.md, class: gated}` governs a doc whose front matter would be
+  visible to readers. Front matter that disagrees fails `doc-taxonomy`.
+
 ## [0.19.0] - 2026-09-20
 
 ### Changed

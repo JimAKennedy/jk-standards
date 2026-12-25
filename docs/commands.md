@@ -4,7 +4,7 @@ class: gated
 
 # Workflow commands index
 
-Status: current (2026-09-15)
+Status: current (2026-12-24)
 
 Slash commands shipped by this repo, under `commands/<name>.md`, vendored into
 a consuming project with `jk-standards install-commands`. They are the
@@ -26,6 +26,11 @@ subdirectory is namespaced by it, so a vendored command is invoked as
 | close | Verifies the merge landed and that the milestone already reads `done` on the default branch — `/jk:ship` sets the status in its pre-PR docs sync, so this command commits nothing and a protected default branch never needs a second pull request. A ledger that disagrees with the tree is reported as a finding, never tidied. Deletes the branch, cuts or rebases the next milestone's branch on the genuinely current base, and prints the next action. Verifies a mirror checklist against the ledger's proof (an unprovable tick is a finding at any close; a short mirror only at the final milestone's), and at the final close names the spec system's archival step as the user's next action |
 | status | Reads a delivery ledger and reports milestone/slice state, the next actionable slice, and any disagreement between the ledger and the working tree. Read-only: it never writes a file, and reports anything that would change state as something for the user to run |
 | sdlc-retro | Runs one cycle of the periodic portfolio retrospective: locates the installed `sdlc-retro` skill and its bundled collector (refusing rather than improvising one), banks an incremental evidence snapshot with `--since auto`, interprets it against the previous snapshot in the skill's prescribed order, and updates the standing report per the ledger README's report brief. Commits what the run changed in tracked files; the snapshot itself is committed only where the brief says the ledger is tracked (public repos normally gitignore it as private telemetry). Unlike the delivery-loop commands above it operates on a portfolio of repos, not a ledger |
+
+A slice that carries `Waits for` is waiting for something outside the ledger.
+`auto`, `next` and `plan` pass over it and name what it waits for, `status` and
+`close` never present it as ready, and `assess` says when to write one. None of
+them removes the key: a person does, by renaming it to `Waited for`.
 
 The commands operate on the ledger format defined in the
 [ledger standard](ledger-standard.md) and gated by the `ledger` check. A

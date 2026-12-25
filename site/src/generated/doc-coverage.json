@@ -281,7 +281,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/doc_drift.py",
       "kind": "function",
-      "lineno": 60,
+      "lineno": 63,
       "name": "is_deps_only_diff",
       "signals": {
         "docstring": true,
@@ -293,7 +293,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/doc_drift.py",
       "kind": "function",
-      "lineno": 134,
+      "lineno": 181,
       "name": "run",
       "signals": {
         "docstring": false,
@@ -365,7 +365,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/generated_freshness.py",
       "kind": "function",
-      "lineno": 19,
+      "lineno": 39,
       "name": "run",
       "signals": {
         "docstring": false,
@@ -449,7 +449,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "class",
-      "lineno": 99,
+      "lineno": 101,
       "name": "Milestone",
       "signals": {
         "docstring": false,
@@ -461,7 +461,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "class",
-      "lineno": 80,
+      "lineno": 82,
       "name": "Row",
       "signals": {
         "docstring": true,
@@ -473,7 +473,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "class",
-      "lineno": 88,
+      "lineno": 90,
       "name": "Slice",
       "signals": {
         "docstring": false,
@@ -485,7 +485,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "function",
-      "lineno": 129,
+      "lineno": 131,
       "name": "find_ledgers",
       "signals": {
         "docstring": true,
@@ -509,7 +509,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "function",
-      "lineno": 140,
+      "lineno": 142,
       "name": "load_validation_tokens",
       "signals": {
         "docstring": true,
@@ -521,7 +521,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "function",
-      "lineno": 171,
+      "lineno": 173,
       "name": "parse",
       "signals": {
         "docstring": true,
@@ -533,7 +533,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "function",
-      "lineno": 106,
+      "lineno": 108,
       "name": "run",
       "signals": {
         "docstring": false,
@@ -581,7 +581,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/research_provenance.py",
       "kind": "function",
-      "lineno": 65,
+      "lineno": 51,
       "name": "run",
       "signals": {
         "docstring": false,
@@ -641,7 +641,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/snippet_regions.py",
       "kind": "function",
-      "lineno": 124,
+      "lineno": 110,
       "name": "run",
       "signals": {
         "docstring": false,
@@ -761,7 +761,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 85,
+      "lineno": 98,
       "name": "BoundaryRule",
       "signals": {
         "docstring": true,
@@ -773,7 +773,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 79,
+      "lineno": 92,
       "name": "ClaimSource",
       "signals": {
         "docstring": false,
@@ -785,7 +785,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 115,
+      "lineno": 128,
       "name": "Config",
       "signals": {
         "docstring": false,
@@ -797,7 +797,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 29,
+      "lineno": 31,
       "name": "ConfigError",
       "signals": {
         "docstring": false,
@@ -809,7 +809,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 41,
+      "lineno": 43,
       "name": "DeclaredSecret",
       "signals": {
         "docstring": true,
@@ -821,19 +821,19 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 55,
+      "lineno": 57,
       "name": "DocRoot",
       "signals": {
-        "docstring": false,
+        "docstring": true,
         "drift": true,
-        "mention": false
+        "mention": true
       }
     },
     {
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 73,
+      "lineno": 86,
       "name": "ForbiddenPhrase",
       "signals": {
         "docstring": false,
@@ -845,7 +845,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 67,
+      "lineno": 80,
       "name": "GeneratedDoc",
       "signals": {
         "docstring": false,
@@ -857,7 +857,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 102,
+      "lineno": 115,
       "name": "SnippetMarkerSyntax",
       "signals": {
         "docstring": true,
@@ -869,7 +869,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 61,
+      "lineno": 74,
       "name": "SourceRoot",
       "signals": {
         "docstring": false,
@@ -893,7 +893,19 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "function",
-      "lineno": 591,
+      "lineno": 667,
+      "name": "doc_class",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/config.py",
+      "kind": "function",
+      "lineno": 672,
       "name": "iter_docs",
       "signals": {
         "docstring": true,
@@ -905,10 +917,34 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "function",
-      "lineno": 250,
+      "lineno": 290,
       "name": "load_config",
       "signals": {
         "docstring": false,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/config.py",
+      "kind": "function",
+      "lineno": 659,
+      "name": "root_class",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": false
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/config.py",
+      "kind": "function",
+      "lineno": 621,
+      "name": "walk_doc_roots",
+      "signals": {
+        "docstring": true,
         "drift": true,
         "mention": true
       }

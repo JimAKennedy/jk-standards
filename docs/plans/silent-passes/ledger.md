@@ -19,7 +19,7 @@ and the delivery workflow never starts work that is waiting for something
 else. Where a check is told to excuse or skip something, its output says
 what.
 **Branch:** milestone/M001-silent-passes
-**Status:** in-progress
+**Status:** done
 
 ### Slice M001/S01 — Generated docs that share a generator
 

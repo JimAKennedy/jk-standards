@@ -12,7 +12,7 @@ Status: current (2026-12-24)
 
 ## Task status
 
-- [ ] Task 1 — named trailers in doc-drift
+- [x] Task 1 — named trailers in doc-drift
 - [ ] Task 2 — docs, the skill, and this repo turns the setting on
 
 ## Definition of Done

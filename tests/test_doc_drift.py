@@ -344,3 +344,107 @@ def test_failure_has_no_anchor_note_for_unanchored_doc(repo, capsys):
     cfg = Config()
     assert doc_drift.run(repo, cfg, base="main") == 1
     assert "Status anchor" not in capsys.readouterr().err
+
+
+# --- trailers that name the doc they excuse (#154) ---------------------------
+
+NAMED = Config(require_named_trailers=True)
+
+
+@pytest.fixture
+def two_mappings(repo):
+    """One source mapped to two docs, changed on the branch with neither doc touched."""
+    (repo / "docs/guide.md").write_text("# Guide\n")
+    (repo / ".github/docs-drift-map.yml").write_text(
+        "version: 1\n"
+        "mappings:\n"
+        '  - {sources: ["src/**"], doc: docs/spec.md, reason: spec describes src}\n'
+        '  - {sources: ["src/**"], doc: docs/guide.md, reason: guide describes src}\n'
+    )
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "map two docs")
+    git(repo, "branch", "-f", "main")
+    (repo / "src/engine.py").write_text("x = 2\n")
+    return repo
+
+
+def commit_with(repo: Path, *trailers: str) -> None:
+    """Commit whatever changed (or nothing) with one trailer per line."""
+    lines = "\n".join(f"Docs-Not-Affected: {t}" for t in trailers)
+    git(repo, "commit", "-a", "--allow-empty", "-m", f"change\n\n{lines}")
+
+
+@pytest.mark.parametrize("cfg", [Config(), NAMED], ids=["off", "on"])
+def test_named_trailer_excuses_only_its_doc(two_mappings, capsys, cfg):
+    commit_with(two_mappings, "docs/spec.md: rename only")
+    assert doc_drift.run(two_mappings, cfg, base="main") == 1
+    err = capsys.readouterr().err
+    assert "file=docs/guide.md," in err
+    assert "file=docs/spec.md," not in err
+
+
+@pytest.mark.parametrize("cfg", [Config(), NAMED], ids=["off", "on"])
+def test_each_doc_can_have_its_own_trailer(two_mappings, cfg):
+    commit_with(two_mappings, "docs/spec.md: rename only", "docs/guide.md: rename only")
+    assert doc_drift.run(two_mappings, cfg, base="main") == 0
+
+
+@pytest.mark.parametrize("value", ["rename only", "refactor: no contract change", "n/a"])
+def test_unnamed_trailer_excuses_everything_by_default(two_mappings, capsys, value):
+    commit_with(two_mappings, value)
+    assert doc_drift.run(two_mappings, Config(), base="main") == 0
+    assert "::warning" not in capsys.readouterr().out
+
+
+def test_unnamed_trailer_excuses_nothing_when_names_are_required(two_mappings, capsys):
+    commit_with(two_mappings, "rename only")
+    assert doc_drift.run(two_mappings, NAMED, base="main") == 2
+    err = capsys.readouterr().err
+    assert "'Docs-Not-Affected: docs/guide.md: <reason>'" in err
+    assert "a new commit in the range is enough" in err
+
+
+def test_new_named_trailers_fix_an_old_unnamed_one(two_mappings):
+    """T5: turning the setting on never forces a rewrite of earlier commits."""
+    commit_with(two_mappings, "rename only")
+    commit_with(two_mappings, "docs/spec.md: rename only", "docs/guide.md: rename only")
+    assert doc_drift.run(two_mappings, NAMED, base="main") == 0
+
+
+def test_trailer_naming_an_unmapped_doc_warns_by_default(two_mappings, capsys):
+    commit_with(two_mappings, "docs/sepc.md: rename only")
+    assert doc_drift.run(two_mappings, Config(), base="main") == 0
+    out = capsys.readouterr().out
+    assert "::warning" in out
+    assert "'docs/sepc.md'" in out
+
+
+def test_trailer_naming_an_unmapped_doc_is_an_error_when_names_are_required(two_mappings, capsys):
+    commit_with(
+        two_mappings,
+        "docs/sepc.md: rename only",
+        "docs/spec.md: rename only",
+        "docs/guide.md: rename only",
+    )
+    assert doc_drift.run(two_mappings, NAMED, base="main") == 1
+    err = capsys.readouterr().err
+    assert "'docs/sepc.md'" in err
+    assert "reword" in err
+
+
+@pytest.mark.parametrize("value", ["docs/spec.md:", "docs/spec.md"])
+@pytest.mark.parametrize("cfg", [Config(), NAMED], ids=["off", "on"])
+def test_named_trailer_without_a_reason_excuses_nothing(two_mappings, capsys, cfg, value):
+    commit_with(two_mappings, value, "docs/guide.md: rename only")
+    assert doc_drift.run(two_mappings, cfg, base="main") == 1
+    err = capsys.readouterr().err
+    assert "file=docs/spec.md," in err
+
+
+def test_output_says_what_satisfied_each_mapping(two_mappings, capsys):
+    (two_mappings / "docs/guide.md").write_text("# Guide v2\n")
+    commit_with(two_mappings, "docs/spec.md: rename only")
+    assert doc_drift.run(two_mappings, NAMED, base="main") == 0
+    out = capsys.readouterr().out.splitlines()
+    assert "  docs/spec.md: excused by 'Docs-Not-Affected: docs/spec.md: rename only'" in out
+    assert "  docs/guide.md: changed in the range" in out

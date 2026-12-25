@@ -161,6 +161,10 @@ class Config:
     count_triggers: list[str] = field(default_factory=list)
     drift_map: str = ".github/docs-drift-map.yml"
     deps_only_manifests: list[str] = field(default_factory=list)
+
+    # doc-drift: when true, a Docs-Not-Affected trailer must name the doc it
+    # excuses; one that names none satisfies no mapping.
+    require_named_trailers: bool = False
     generated: list[GeneratedDoc] = field(default_factory=list)
     claim_sources: list[ClaimSource] = field(default_factory=list)
     action_pin_workflow_dir: str = ".github/workflows"
@@ -327,6 +331,10 @@ def load_config(root: Path, config_path: Path | None = None) -> Config:
     cfg.deps_only_manifests = [
         str(f) for f in data.get("doc_drift", {}).get("deps_only_manifests", [])
     ]
+    named = data.get("doc_drift", {}).get("require_named_trailers", False)
+    if not isinstance(named, bool):
+        raise ConfigError(f"doc_drift.require_named_trailers must be true or false, got {named!r}")
+    cfg.require_named_trailers = named
     cfg.generated = [
         GeneratedDoc(
             doc=str(_require(g, "doc", "generated entry")),

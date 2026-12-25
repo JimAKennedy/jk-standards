@@ -681,3 +681,19 @@ def test_doc_root_default_extensions_differ_by_section(tmp_path):
     assert cfg.doc_roots[0].extensions == [".md"]
     assert cfg.snippet_doc_roots[0].extensions == [".md", ".mdx"]
     assert cfg.provenance_doc_roots[0].extensions == [".md", ".mdx"]
+
+
+# --- doc_drift.require_named_trailers (#154) ----------------------------------
+
+
+def test_require_named_trailers_defaults_off_and_parses(tmp_path):
+    assert load_config(tmp_path).require_named_trailers is False
+    write(tmp_path, "jk-standards.yaml", "doc_drift:\n  require_named_trailers: true\n")
+    assert load_config(tmp_path).require_named_trailers is True
+
+
+@pytest.mark.parametrize("value", ["'yes'", "1", "null", "[true]"])
+def test_require_named_trailers_must_be_a_boolean(tmp_path, value):
+    write(tmp_path, "jk-standards.yaml", f"doc_drift:\n  require_named_trailers: {value}\n")
+    with pytest.raises(ConfigError, match="require_named_trailers"):
+        load_config(tmp_path)

@@ -281,7 +281,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/doc_drift.py",
       "kind": "function",
-      "lineno": 60,
+      "lineno": 63,
       "name": "is_deps_only_diff",
       "signals": {
         "docstring": true,
@@ -293,7 +293,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/doc_drift.py",
       "kind": "function",
-      "lineno": 134,
+      "lineno": 181,
       "name": "run",
       "signals": {
         "docstring": false,
@@ -893,7 +893,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "function",
-      "lineno": 659,
+      "lineno": 667,
       "name": "doc_class",
       "signals": {
         "docstring": true,
@@ -905,7 +905,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "function",
-      "lineno": 664,
+      "lineno": 672,
       "name": "iter_docs",
       "signals": {
         "docstring": true,
@@ -917,7 +917,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "function",
-      "lineno": 286,
+      "lineno": 290,
       "name": "load_config",
       "signals": {
         "docstring": false,
@@ -929,7 +929,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "function",
-      "lineno": 651,
+      "lineno": 659,
       "name": "root_class",
       "signals": {
         "docstring": true,
@@ -941,7 +941,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "function",
-      "lineno": 613,
+      "lineno": 621,
       "name": "walk_doc_roots",
       "signals": {
         "docstring": true,

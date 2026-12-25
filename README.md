@@ -29,7 +29,7 @@ A typed lifecycle for documentation, machine-enforced:
 | Check | Rule |
 |---|---|
 | doc-taxonomy | Every doc declares `class: generated \| gated \| archived` front-matter; each class carries different invariants |
-| doc-drift | A declarative map pairs source globs with the docs that describe them; a PR touching mapped sources must touch the doc, or carry a `Docs-Not-Affected: <reason>` git trailer |
+| doc-drift | A declarative map pairs source globs with the docs that describe them; a PR touching mapped sources must touch the doc, or carry a `Docs-Not-Affected: <doc>: <reason>` git trailer |
 | doc-completeness | Every doc is either mapped by a drift rule or explicitly declared un-driftable with a recorded reason, so an unmapped doc is a documented exemption rather than an accidental omission |
 | doc-coverage | Every module has at least one public unit reached by a docstring, drift-map glob, or doc mention, so no code is wholly undescribed; a per-module baseline ratchets the percentage and an optional advisory floor warns without failing |
 | generated-freshness | Generated docs must diff clean against a fresh run of their generator, including several docs written by one command; the configured docs are restored afterwards |

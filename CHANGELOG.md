@@ -73,6 +73,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   observed to carry `WorkloadIdentityCredentials`. The previous floor was
   0.40.
 
+- **doc-drift: a `Docs-Not-Affected` trailer can name the doc it excuses**
+  (`src/jk_standards/checks/doc_drift.py`, `src/jk_standards/config.py`;
+  closes [#154](https://github.com/JimAKennedy/jk-standards/issues/154)):
+  `Docs-Not-Affected: docs/a.md: <reason>` satisfies the mappings for that doc
+  only. `doc_drift.require_named_trailers`, off by default, makes a trailer
+  that names no doc satisfy nothing. The output now says what satisfied each
+  mapping. **With the setting off, one thing changes:** a trailer that
+  already starts with a mapped doc's path and a colon used to excuse every
+  mapping, and now excuses that doc alone. A path that no mapping has gives a
+  warning.
+
 ### Fixed
 
 - **generated-freshness sees drift in every doc a shared generator writes**

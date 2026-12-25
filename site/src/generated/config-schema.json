@@ -214,6 +214,12 @@
       "type": "list[str]"
     },
     {
+      "default": false,
+      "has_default_factory": false,
+      "name": "require_named_trailers",
+      "type": "bool"
+    },
+    {
       "default": null,
       "has_default_factory": false,
       "name": "secrets",

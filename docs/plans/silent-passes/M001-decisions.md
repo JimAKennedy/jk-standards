@@ -47,3 +47,13 @@ behalf while planning and executing M001 (silent passes). Append-only.
   `doc_roots` lists of `snippet_regions` and `research_provenance`. —
   **Why:** the class belongs to the doc, not to one check, and ignoring the
   key there would be another silent pass.
+
+## 2026-12-24 — executing M001/S03
+
+- **Decision (judgment call, Task 1):** a trailer that names an unmapped doc
+  is an error with the setting on, as agreed, and its message says to reword
+  that commit. — **Why:** unlike an unnamed trailer, it cannot be fixed by a
+  new commit, because the mistyped one stays in the range.
+- **Decision (judgment call, Task 1):** a value counts as naming a path only
+  when a colon follows it. — **Why:** `n/a` and similar are reasons, however
+  poor, not mistyped paths.

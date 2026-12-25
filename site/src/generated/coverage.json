@@ -42,7 +42,7 @@
     },
     "src/jk_standards/checks/doc_drift.py": {
       "missing_lines": 7,
-      "percent_covered": 91.24
+      "percent_covered": 94.39
     },
     "src/jk_standards/checks/doc_taxonomy.py": {
       "missing_lines": 0,
@@ -102,7 +102,7 @@
     },
     "src/jk_standards/config.py": {
       "missing_lines": 8,
-      "percent_covered": 96.52
+      "percent_covered": 96.57
     },
     "src/jk_standards/emit.py": {
       "missing_lines": 35,
@@ -163,9 +163,9 @@
   },
   "toolkit_version": "0.19.0",
   "totals": {
-    "covered_lines": 3385,
+    "covered_lines": 3439,
     "missing_lines": 281,
-    "num_statements": 3666,
-    "percent_covered": 90.89
+    "num_statements": 3720,
+    "percent_covered": 91.04
   }
 }

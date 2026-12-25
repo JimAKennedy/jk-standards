@@ -54,6 +54,8 @@ doc_completeness:             # every doc_root doc mapped or declared
   exempt_classes: [archived]  # front-matter classes skipped (default: archived)
 
 doc_drift:
+  require_named_trailers: false   # true: a Docs-Not-Affected trailer must
+                              # name the doc it excuses (default: false)
   deps_only_manifests:        # package.json files whose deps-only version
     - site/package.json       # bumps (Dependabot) don't trigger mappings
 

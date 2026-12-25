@@ -169,12 +169,33 @@ Touching the doc in the same range satisfies the mapping
 [verified: test_doc_drift::test_source_change_with_doc_passes], unmapped
 changes pass untouched
 [verified: test_doc_drift::test_unmapped_change_passes], and a
-`Docs-Not-Affected: <reason>` commit trailer bypasses with the
-justification recorded in history
-[verified: test_doc_drift::test_trailer_bypasses].
+`Docs-Not-Affected: <doc>: <reason>` commit trailer excuses the mappings for
+that doc, with the justification recorded in history, and no others
+[verified: test_doc_drift::test_named_trailer_excuses_only_its_doc]. Write one
+trailer per doc
+[verified: test_doc_drift::test_each_doc_can_have_its_own_trailer]. A trailer
+that names a doc but gives no reason excuses nothing
+[verified: test_doc_drift::test_named_trailer_without_a_reason_excuses_nothing].
 
-The trailer is a range-level assertion: one trailer satisfies every
-triggered mapping in the PR.
+A trailer that names no doc, `Docs-Not-Affected: <reason>`, is a range-level
+assertion: by default it satisfies every triggered mapping
+[verified: test_doc_drift::test_unnamed_trailer_excuses_everything_by_default].
+That can excuse a doc nobody thought about, so
+`doc_drift.require_named_trailers: true` makes such a trailer satisfy nothing
+[verified: test_doc_drift::test_unnamed_trailer_excuses_nothing_when_names_are_required].
+Turning it on does not mean rewriting commits already in the range: named
+trailers on a new commit are enough
+[verified: test_doc_drift::test_new_named_trailers_fix_an_old_unnamed_one].
+
+A trailer that names a path no mapping has is probably a typo. By default it
+is a warning, and the trailer counts as one that names no doc
+[verified: test_doc_drift::test_trailer_naming_an_unmapped_doc_warns_by_default].
+When names are required it is an error
+[verified: test_doc_drift::test_trailer_naming_an_unmapped_doc_is_an_error_when_names_are_required],
+and the only fix is to reword that commit message, because the trailer stays
+in the range. For each mapping it triggers, the output says whether the doc
+changed or which trailer excused it
+[verified: test_doc_drift::test_output_says_what_satisfied_each_mapping].
 
 Manifests listed in `doc_drift.deps_only_manifests` are excluded from
 triggering mappings when every changed line is a dependency pin — a

@@ -13,7 +13,9 @@ is for. It recovers, as a gate, the guarantees a schema would have given:
      under the milestone whose ID it names.
   2. Milestones and slices declare their required keys, with status values
      from the declared vocabulary.
-  3. `Depends` names slices that exist in the same ledger.
+  3. `Depends` names slices that exist in the same ledger. `Waits for` and
+     `Waited for` name something outside it in prose, so only their presence
+     is checked: neither may be empty, and a `done` slice no longer waits.
   4. Every slice carries a non-empty definition of done — a slice without one
      cannot be finished, only abandoned.
   5. Every validation token is declared by the consuming repository, so a typo
@@ -74,6 +76,7 @@ _PLACEHOLDER_RE = re.compile(r"(?<![\w-])(TBD|TODO|FIXME|XXX|_pending_|\?\?\?)(?
 # suppresses nothing, because a hatch without a written reason is exactly
 # the silent suppression this discipline exists to prevent.
 _HATCH_RE = re.compile(r"<!--\s*ledger-ok:\s*(.*?)\s*-->")
+_COMMENT_RE = re.compile(r"<!--.*?-->")
 
 
 @dataclass
@@ -472,6 +475,7 @@ def _check_slice(
         )
 
     _check_depends(sl, all_slice_ids, report)
+    _check_waits(sl, status, report)
     _check_dod(sl, status, report)
     _check_paths(ledger_path, sl, status, report)
     _check_validation(sl, tokens, report)
@@ -489,6 +493,22 @@ def _check_depends(sl: Slice, all_slice_ids: set[str], report) -> None:
             report(
                 lineno, f"slice {sl.sid} depends on '{dep}', which no slice in this ledger declares"
             )
+
+
+def _check_waits(sl: Slice, status: str, report) -> None:
+    """Check the two keys for a wait on something no ledger can verify."""
+    for name in ("Waits for", "Waited for"):
+        if name not in sl.keys:
+            continue
+        value, lineno = sl.keys[name]
+        if not _COMMENT_RE.sub("", value).strip():
+            report(lineno, f"slice {sl.sid} declares an empty **{name}:** — say what it is")
+    if status == "done" and "Waits for" in sl.keys:
+        report(
+            sl.keys["Waits for"][1],
+            f"slice {sl.sid} is 'done' but still waits — when what it waits for has arrived, "
+            f"rename the key to **Waited for:** and add what satisfied it",
+        )
 
 
 def _check_dod(sl: Slice, status: str, report) -> None:

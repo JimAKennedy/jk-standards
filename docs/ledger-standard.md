@@ -4,7 +4,7 @@ class: gated
 
 # Ledger standard
 
-Status: current (2026-09-15)
+Status: current (2026-12-24)
 
 A **ledger** is a single Markdown file that holds the whole state of a delivery
 programme: its milestones, the slices each milestone decomposes into, the rows
@@ -136,10 +136,31 @@ branch's worth of review. It MUST declare:
 | `Evidence` | always | Path to this slice's evidence file, relative to the ledger. |
 | `Plan` | once past `open` | Path to the implementation plan, relative to the ledger. |
 | `Depends` | optional | Comma-separated slice IDs that MUST land first. |
+| `Waits for` | optional | Something outside the ledger that MUST happen first, in prose. |
+| `Waited for` | optional | What the slice waited for, and what showed that it had arrived. |
 
 Plus a `**Definition of Done**` heading followed by a non-empty checklist. A
 slice with no definition of done cannot be finished, only abandoned, so the
 check refuses one.
+
+**Waiting for something outside.** `Depends` can only name slices. When a slice
+cannot start until something else happens, such as a release being published, a
+decision or another team's change, say so:
+
+```markdown
+**Waits for:** v0.20.0 published, so the new pin resolves
+```
+
+A slice with `Waits for` MUST NOT be started, whatever its `Status`. It is
+passed over like one with an unmet `Depends`, and slices that are ready go
+ahead. No check can tell whether the outside event has happened, so a person
+decides. That person renames the key and adds what satisfied it:
+
+```markdown
+**Waited for:** v0.20.0 published; the release page lists the tag
+```
+
+A `done` slice MUST NOT still carry `Waits for`.
 
 `accepted` is a deliberate no-change: the slice was considered and closed
 without work. It is recorded rather than deleted so a later pass does not
@@ -299,6 +320,9 @@ they are used in preference to branch names or commit-message conventions.
 | A slice sits under the milestone it names | `ledger` check |
 | Status tokens come from the declared vocabulary | `ledger` check |
 | `Depends` names slices that exist in the ledger | `ledger` check |
+| `Waits for` and `Waited for` say what they name | `ledger` check |
+| A `done` slice no longer carries `Waits for` | `ledger` check |
+| A slice that carries `Waits for` is not started | `/jk:*` commands, and review |
 | Every slice declares a non-empty definition of done | `ledger` check |
 | Every validation token is declared by the consuming repo | `ledger` check |
 | A `done` slice has every DoD box checked and an evidence file on disk | `ledger` check |

@@ -62,7 +62,7 @@
     },
     "src/jk_standards/checks/ledger.py": {
       "missing_lines": 11,
-      "percent_covered": 95.59
+      "percent_covered": 95.76
     },
     "src/jk_standards/checks/release_pins.py": {
       "missing_lines": 1,
@@ -163,9 +163,9 @@
   },
   "toolkit_version": "0.19.0",
   "totals": {
-    "covered_lines": 3439,
+    "covered_lines": 3450,
     "missing_lines": 281,
-    "num_statements": 3720,
-    "percent_covered": 91.04
+    "num_statements": 3731,
+    "percent_covered": 91.07
   }
 }

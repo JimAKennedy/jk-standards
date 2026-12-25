@@ -12,7 +12,7 @@ Status: current (2026-12-24)
 
 ## Task status
 
-- [ ] Task 1 — the ledger check and the standard
+- [x] Task 1 — the ledger check and the standard
 - [ ] Task 2 — the commands
 
 ## Definition of Done

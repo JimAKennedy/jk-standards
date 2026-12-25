@@ -12,6 +12,8 @@ that broke rather than "the fixture no longer parses".
 
 from pathlib import Path
 
+import pytest
+
 from jk_standards.checks import ledger
 from jk_standards.config import Config
 
@@ -537,4 +539,48 @@ def test_source_prose_skipped(tmp_path):
 
 def test_source_dangling_hatch_suppresses(tmp_path):
     _source_programme(tmp_path, "specs/gone.md  <!-- ledger-ok: source archived externally -->")
+    assert run(tmp_path) == 0
+
+
+# --- waiting for something outside the ledger (#156) --------------------------
+
+WAITS = "**Waits for:** the 0.20.0 release, which a person cuts\n"
+WAITED = "**Waited for:** the 0.20.0 release — published, tag seen on GitHub\n"
+
+
+def with_key(line: str, body: str = SLICE) -> str:
+    return body.replace("**Validation:**", line + "**Validation:**", 1)
+
+
+def finished() -> str:
+    return (
+        SLICE.replace("**Status:** open", "**Status:** done")
+        .replace("- [ ] The opening", "- [x] The opening")
+        .replace("| `open` |", "| `done` |")
+    )
+
+
+def test_waits_for_is_prose(tmp_path):
+    programme(tmp_path, with_key(WAITS))
+    assert run(tmp_path) == 0
+
+
+@pytest.mark.parametrize("key", ["Waits for", "Waited for"])
+@pytest.mark.parametrize("value", ["", " ", " <!-- what is it? -->"])
+def test_waiting_keys_must_say_what_for(tmp_path, capsys, key, value):
+    programme(tmp_path, with_key(f"**{key}:**{value}\n"))
+    assert run(tmp_path) == 1
+    assert f"**{key}:**" in capsys.readouterr().err
+
+
+def test_done_slice_that_still_waits_flagged(tmp_path, capsys):
+    programme(tmp_path, finished())
+    assert run(tmp_path) == 0
+    programme(tmp_path, with_key(WAITS, finished()))
+    assert run(tmp_path) == 1
+    assert "**Waited for:**" in capsys.readouterr().err
+
+
+def test_done_slice_that_waited_passes(tmp_path):
+    programme(tmp_path, with_key(WAITED, finished()))
     assert run(tmp_path) == 0

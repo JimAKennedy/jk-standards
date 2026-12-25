@@ -86,6 +86,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **This repository requires named trailers** (`jk-standards.yaml`), and the
   `doc-anti-drift` skill teaches the named form.
 
+- **ledger: a slice can say that it waits for something outside the ledger**
+  (`src/jk_standards/checks/ledger.py`, `docs/ledger-standard.md`,
+  `commands/`; closes
+  [#156](https://github.com/JimAKennedy/jk-standards/issues/156)):
+  `**Waits for:**` holds prose, and the `/jk:*` commands do not start a slice
+  that has it. A person records arrival by renaming the key to
+  `**Waited for:**` and adding what satisfied it. The check refuses either key
+  empty, and a `done` slice that still waits.
+
 ### Fixed
 
 - **generated-freshness sees drift in every doc a shared generator writes**

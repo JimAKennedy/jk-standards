@@ -941,6 +941,14 @@ pass does not rediscover it as an omission
 resolves rather than being reported as unknown
 [verified: test_ledger::test_depends_on_declared_slice_passes].
 
+**Waiting.** `Waits for` names something outside the ledger, in prose
+[verified: test_ledger::test_waits_for_is_prose]. The check cannot tell whether
+it has happened, so it checks only the record: neither `Waits for` nor
+`Waited for` may be empty
+[verified: test_ledger::test_waiting_keys_must_say_what_for], and a `done`
+slice that still has `Waits for` is flagged
+[verified: test_ledger::test_done_slice_that_still_waits_flagged].
+
 **Definition of done.** Every slice carries a non-empty checklist
 [verified: test_ledger::test_slice_without_definition_of_done_flagged] — a
 slice without one cannot be finished, only abandoned. A `done` slice must have

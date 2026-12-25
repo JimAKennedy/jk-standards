@@ -449,7 +449,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "class",
-      "lineno": 102,
+      "lineno": 101,
       "name": "Milestone",
       "signals": {
         "docstring": false,
@@ -461,7 +461,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "class",
-      "lineno": 83,
+      "lineno": 82,
       "name": "Row",
       "signals": {
         "docstring": true,
@@ -473,7 +473,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "class",
-      "lineno": 91,
+      "lineno": 90,
       "name": "Slice",
       "signals": {
         "docstring": false,
@@ -485,7 +485,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "function",
-      "lineno": 132,
+      "lineno": 131,
       "name": "find_ledgers",
       "signals": {
         "docstring": true,
@@ -509,7 +509,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "function",
-      "lineno": 143,
+      "lineno": 142,
       "name": "load_validation_tokens",
       "signals": {
         "docstring": true,
@@ -521,7 +521,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "function",
-      "lineno": 174,
+      "lineno": 173,
       "name": "parse",
       "signals": {
         "docstring": true,
@@ -533,7 +533,7 @@
       "documented": true,
       "file": "src/jk_standards/checks/ledger.py",
       "kind": "function",
-      "lineno": 109,
+      "lineno": 108,
       "name": "run",
       "signals": {
         "docstring": false,

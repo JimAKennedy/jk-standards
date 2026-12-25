@@ -76,7 +76,6 @@ _PLACEHOLDER_RE = re.compile(r"(?<![\w-])(TBD|TODO|FIXME|XXX|_pending_|\?\?\?)(?
 # suppresses nothing, because a hatch without a written reason is exactly
 # the silent suppression this discipline exists to prevent.
 _HATCH_RE = re.compile(r"<!--\s*ledger-ok:\s*(.*?)\s*-->")
-_COMMENT_RE = re.compile(r"<!--.*?-->")
 
 
 @dataclass
@@ -495,13 +494,21 @@ def _check_depends(sl: Slice, all_slice_ids: set[str], report) -> None:
             )
 
 
+def _without_comments(value: str) -> str:
+    """``value`` minus its HTML comments, one left open on the line included."""
+    while "<!--" in value:
+        before, _, rest = value.partition("<!--")
+        value = before + rest.partition("-->")[2]
+    return value
+
+
 def _check_waits(sl: Slice, status: str, report) -> None:
     """Check the two keys for a wait on something no ledger can verify."""
     for name in ("Waits for", "Waited for"):
         if name not in sl.keys:
             continue
         value, lineno = sl.keys[name]
-        if not _COMMENT_RE.sub("", value).strip():
+        if not _without_comments(value).strip():
             report(lineno, f"slice {sl.sid} declares an empty **{name}:** — say what it is")
     if status == "done" and "Waits for" in sl.keys:
         report(

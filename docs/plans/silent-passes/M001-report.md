@@ -98,6 +98,10 @@ naming one doc leaves the other mapping failing.
 - `0d237de` feat: a slice can wait for something outside the ledger (M001/S04) — Slice: M001/S04, Rows: W1, W3
 - `b140e30` feat: the /jk commands pass over a slice that waits (M001/S04) — Slice: M001/S04, Rows: W2, W4
 - the commit that adds this report — Slice: M001/S04
+- the commit that marks the milestone `done` in the ledger — Slice: M001/S04
+- after review: the commit that treats a comment left open on a `Waits for`
+  line as empty, fixing CodeQL alert 9 on PR #159 — Slice: M001/S04, Rows:
+  W1, W3
 
 Untraced commits: none.
 

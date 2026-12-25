@@ -566,7 +566,9 @@ def test_waits_for_is_prose(tmp_path):
 
 
 @pytest.mark.parametrize("key", ["Waits for", "Waited for"])
-@pytest.mark.parametrize("value", ["", " ", " <!-- what is it? -->"])
+@pytest.mark.parametrize(
+    "value", ["", " ", " <!-- what is it? -->", " <!-- what", " <!-- a --> <!-- b"]
+)
 def test_waiting_keys_must_say_what_for(tmp_path, capsys, key, value):
     programme(tmp_path, with_key(f"**{key}:**{value}\n"))
     assert run(tmp_path) == 1

@@ -13,22 +13,22 @@ Status: current (2026-12-24)
 ## Task status
 
 - [x] Task 1 — the ledger check and the standard
-- [ ] Task 2 — the commands
+- [x] Task 2 — the commands
 
 ## Definition of Done
 
 Copied from the ledger:
 
-- [ ] The `ledger` check accepts `**Waits for:**` on a slice as prose, and
+- [x] The `ledger` check accepts `**Waits for:**` on a slice as prose, and
       refuses it empty
-- [ ] `/jk:next`, `/jk:plan` and `/jk:auto` do not start a slice that has
+- [x] `/jk:next`, `/jk:plan` and `/jk:auto` do not start a slice that has
       one. They name what it waits for and take the next ready slice, and
       stop only when none is ready.
-- [ ] `/jk:status` and `/jk:close` do not present a waiting slice as ready
-- [ ] A person records arrival by renaming the key to `**Waited for:**` and
+- [x] `/jk:status` and `/jk:close` do not present a waiting slice as ready
+- [x] A person records arrival by renaming the key to `**Waited for:**` and
       adding what satisfied it. The check refuses that key empty, and
       refuses a `done` slice that still has `Waits for`.
-- [ ] The ledger standard defines both keys, and `/jk:assess` says when to
+- [x] The ledger standard defines both keys, and `/jk:assess` says when to
       write one
 
 ## Validation

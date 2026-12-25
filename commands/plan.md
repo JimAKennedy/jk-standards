@@ -9,8 +9,10 @@ context could follow.
 ## 1. Pick the slice
 
 With a slice ID argument, use it. Otherwise pick the first slice whose status
-is `open` and whose `Depends` are all `done` or `accepted`. Say which you
-picked and why, and name any other slice that was equally ready.
+is `open`, whose `Depends` are all `done` or `accepted`, and which has no
+`Waits for` line. Say which you picked and why, name any other slice that was
+equally ready, and name each slice you passed over because it waits, with what
+it waits for.
 
 Refuse, and say so, if:
 
@@ -19,6 +21,9 @@ Refuse, and say so, if:
   where execution found the plan wrong, which is the one time an
   already-planned slice is a legitimate argument
 - its dependencies are unmet — name the blocking slice
+- it has a `Waits for` line — say what it waits for. A person decides when that
+  has arrived, and renames the key to `Waited for` with what satisfied it; this
+  command never does
 - `jk-standards ledger` fails — fix the ledger first; a plan built on a broken
   ledger inherits the break
 

@@ -584,3 +584,12 @@ def test_done_slice_that_still_waits_flagged(tmp_path, capsys):
 def test_done_slice_that_waited_passes(tmp_path):
     programme(tmp_path, with_key(WAITED, finished()))
     assert run(tmp_path) == 0
+
+
+COMMANDS = Path(__file__).resolve().parents[1] / "commands"
+
+
+@pytest.mark.parametrize("name", ["next", "plan", "auto", "status", "close", "assess"])
+def test_commands_that_pick_or_write_slices_know_the_waiting_key(name):
+    """No check can stop a waiting slice being started, so each command must say it."""
+    assert "`Waits for`" in (COMMANDS / f"{name}.md").read_text(encoding="utf-8")

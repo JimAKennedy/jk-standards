@@ -109,28 +109,28 @@ what.
 **Plan:** M001-S04-plan.md
 **Validation:** format, unit, discipline, gate
 **Evidence:** evidence/M001-S04.md
-**Status:** in-progress
+**Status:** done
 
 **Definition of Done**
 
-- [ ] The `ledger` check accepts `**Waits for:**` on a slice as prose, and
+- [x] The `ledger` check accepts `**Waits for:**` on a slice as prose, and
       refuses it empty
-- [ ] `/jk:next`, `/jk:plan` and `/jk:auto` do not start a slice that has
+- [x] `/jk:next`, `/jk:plan` and `/jk:auto` do not start a slice that has
       one. They name what it waits for and take the next ready slice, and
       stop only when none is ready.
-- [ ] `/jk:status` and `/jk:close` do not present a waiting slice as ready
-- [ ] A person records arrival by renaming the key to `**Waited for:**` and
+- [x] `/jk:status` and `/jk:close` do not present a waiting slice as ready
+- [x] A person records arrival by renaming the key to `**Waited for:**` and
       adding what satisfied it. The check refuses that key empty, and
       refuses a `done` slice that still has `Waits for`.
-- [ ] The ledger standard defines both keys, and `/jk:assess` says when to
+- [x] The ledger standard defines both keys, and `/jk:assess` says when to
       write one
 
 | ID | Issue | Item | Lands in | Verification | Status |
 |---|---|---|---|---|---|
-| W1 | #156 | The check accepts `Waits for` as prose and refuses it empty | `src/jk_standards/checks/ledger.py` | pytest cases for the accepted and empty forms | `open` |
-| W2 | #156 | The commands do not start a waiting slice; they name what it waits for, and stop when no other slice is ready | `commands/next.md`, `commands/plan.md`, `commands/auto.md`, `commands/status.md`, `commands/close.md` | pytest case that each command file names the key | `open` |
-| W3 | #156 | Arrival is recorded by a person, as `Waited for` with what satisfied it | `src/jk_standards/checks/ledger.py`, `docs/ledger-standard.md` | pytest cases for `Waited for`, and for a `done` slice that still waits | `open` |
-| W4 | assess | The standard, the checks references, `/jk:assess` and the changelog cover both keys | `docs/ledger-standard.md`, `docs/checks.md`, `site/`, `commands/assess.md`, `CHANGELOG.md` | `doc-drift` green | `open` |
+| W1 | #156 | The check accepts `Waits for` as prose and refuses it empty | `src/jk_standards/checks/ledger.py` | pytest cases for the accepted and empty forms | `done` |
+| W2 | #156 | The commands do not start a waiting slice; they name what it waits for, and stop when no other slice is ready | `commands/next.md`, `commands/plan.md`, `commands/auto.md`, `commands/status.md`, `commands/close.md` | pytest case that each command file names the key | `done` |
+| W3 | #156 | Arrival is recorded by a person, as `Waited for` with what satisfied it | `src/jk_standards/checks/ledger.py`, `docs/ledger-standard.md` | pytest cases for `Waited for`, and for a `done` slice that still waits | `done` |
+| W4 | assess | The standard, the checks references, `/jk:assess` and the changelog cover both keys | `docs/ledger-standard.md`, `docs/checks.md`, `site/`, `commands/assess.md`, `CHANGELOG.md` | `doc-drift` green | `done` |
 
 ## Sequencing
 

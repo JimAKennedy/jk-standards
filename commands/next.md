@@ -19,7 +19,14 @@ Read the ledger fresh, every time.
 1. `jk-standards ledger` must pass. If it does not, report the violations and
    **stop** — a broken ledger is not a safe thing to execute against.
 2. **Slice** — the first whose status is `in-progress`, else the first `open`
-   slice with all `Depends` satisfied.
+   slice with all `Depends` satisfied. **Pass over any slice with a
+   `Waits for` line**, `in-progress` ones included: it waits for something
+   outside the ledger. Name the slice and what it waits for, and take the next
+   ready one. Never remove or rename that line, even when the event looks to
+   have happened: saying so is a person's call.
+   - No ready slice, and at least one waits → **stop**. List what each one
+     waits for, and say that whoever confirms it has arrived renames the key to
+     `Waited for` and adds what satisfied it.
    - No such slice, and every slice `done` or `accepted` → the milestone is
      complete. Say so and point at `/jk:ship`.
    - The slice has no `Plan` → say so and point at `/jk:plan`. **Stop.**

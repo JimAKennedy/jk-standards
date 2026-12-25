@@ -64,7 +64,10 @@ the next milestone is a checked one.
 
 ## 5. Prepare the next milestone
 
-Find the next milestone whose `Depends` — at slice level — are satisfied.
+Find the next milestone whose `Depends` — at slice level — are satisfied. A
+slice with a `Waits for` line is not ready: if that leaves the milestone with
+no slice to start, say what it waits for in the handoff instead of pointing at
+`/jk:plan` or `/jk:auto`.
 
 - Create its branch from the **updated** default branch — which, because the
   close committed nothing, is genuinely current: no pending close PR, no

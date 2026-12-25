@@ -57,3 +57,11 @@ behalf while planning and executing M001 (silent passes). Append-only.
 - **Decision (judgment call, Task 1):** a value counts as naming a path only
   when a colon follows it. — **Why:** `n/a` and similar are reasons, however
   poor, not mistyped paths.
+
+## 2026-12-24 — executing M001/S04
+
+- **Decision (judgment call, Task 2):** the waiting rule also covers an
+  `in-progress` slice that gains `Waits for`, and `/jk:auto` halts without a
+  report when only waiting slices are left. — **Why:** the agreed rule is that
+  a waiting slice is not worked on, and a milestone with one left is not
+  finished.

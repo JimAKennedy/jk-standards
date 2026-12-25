@@ -19,6 +19,7 @@ doc_roots:                    # where docs live; default: docs/ (*.md)
     extensions: [".md"]
   - path: site/src/content/docs
     extensions: [".mdx"]
+  - path: README.md           # a file is a root of that one doc
 
 exempt_dirs:                  # prefix-matched; frozen dated records
   - docs/reviews/
@@ -303,6 +304,19 @@ a Playwright run in a site. When the validations file is absent the token arm
 skips and says so, rather than reporting every token as undeclared. See the
 [ledger standard](ledger-standard.md) for the format itself and the
 [checks reference](checks.md#ledger) for the rules.
+
+## Doc roots
+
+A `doc_roots` entry names a directory, searched recursively for its
+`extensions`, or a single file such as `README.md`, which is checked whatever
+its suffix. An entry you wrote that does not exist is a config error (exit 2)
+that names it: a check that skipped it would report success for docs it never
+opened. Git does not keep empty directories, so a root that only fills up
+during a build is missing in a fresh checkout. When no `doc_roots` are
+configured, the default `docs/` may be absent. A file root that git does not
+track is not checked, and the output says so. The `doc_roots` under
+`snippet_regions:` and `research_provenance:` follow the same rules for files
+and missing entries.
 
 ## CLI
 

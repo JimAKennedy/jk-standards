@@ -36,3 +36,10 @@ behalf while planning and executing M001 (silent passes). Append-only.
 - **Decision (S03):** one doc per trailer. With the setting off, a trailer
   that already starts with a mapped doc's path now excuses only that doc.
   — **Why:** that is what it says. The changelog states it.
+
+## 2026-12-24 — executing M001/S02
+
+- **Decision (judgment call, Task 1):** a doc reached through two roots is
+  listed once, and a file root is not filtered by `exempt_dirs`. — **Why:**
+  naming a file outright is more specific than exempting its directory, and
+  a double listing would report each finding twice.

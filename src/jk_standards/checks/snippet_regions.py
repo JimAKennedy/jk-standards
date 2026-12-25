@@ -35,7 +35,7 @@ import re
 from pathlib import Path
 
 from jk_standards import output
-from jk_standards.config import Config
+from jk_standards.config import Config, walk_doc_roots
 
 # The default marker comment prefixes, matching CodeSnippet.astro's ext-agnostic
 # behavior: any of the three forms is recognized in any source file.
@@ -104,21 +104,7 @@ def _iter_snippet_docs(root: Path, cfg: Config) -> list[Path]:
     """Doc files to scan for references. Falls back to the top-level doc_roots
     when `snippet_regions.doc_roots` is not configured."""
     roots = cfg.snippet_doc_roots or cfg.doc_roots
-    out: list[Path] = []
-    for doc_root in roots:
-        base = root / doc_root.path
-        if not base.is_dir():
-            continue
-        for path in sorted(base.rglob("*")):
-            if not path.is_file():
-                continue
-            if not any(path.name.endswith(ext) for ext in doc_root.extensions):
-                continue
-            rel = path.relative_to(root).as_posix()
-            if any(rel.startswith(d) for d in cfg.exempt_dirs):
-                continue
-            out.append(path)
-    return out
+    return walk_doc_roots(root, cfg, roots)
 
 
 def run(root: Path, cfg: Config) -> int:

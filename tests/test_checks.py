@@ -23,6 +23,7 @@ from jk_standards.config import (
     BoundaryRule,
     ClaimSource,
     Config,
+    ConfigError,
     DocRoot,
     GeneratedDoc,
     SnippetMarkerSyntax,
@@ -1196,3 +1197,33 @@ def test_worktree_arm_respects_tolerance_window(tmp_path):
     cfg = Config()
     cfg.status_date_tolerance_days = 7
     assert status_prose.run(root, cfg, base=None) == 0
+
+
+# --- doc roots of the checks that walk their own (#155) ----------------------
+
+
+def test_snippet_regions_file_root_is_scanned(tmp_path):
+    write(tmp_path, "src/a.sh", "# region:real\n")
+    write(tmp_path, "README.md", "See region:nope in the source.\n")
+    cfg = snippet_config()
+    cfg.snippet_doc_roots = [DocRoot("README.md")]
+    assert snippet_regions.run(tmp_path, cfg) == 1
+
+
+def test_provenance_file_root_is_scanned(tmp_path):
+    write(tmp_path, BIB, '<a id="ref-real"></a> A work.\n')
+    write(tmp_path, "README.md", "A claim [1](#ref-missing).\n")
+    cfg = _provenance_config(provenance_doc_roots=[DocRoot("README.md")])
+    assert research_provenance.run(tmp_path, cfg) == 1
+
+
+def test_checks_with_their_own_roots_refuse_a_missing_one(tmp_path):
+    write(tmp_path, "src/a.sh", "# region:real\n")
+    write(tmp_path, BIB, '<a id="ref-real"></a> A work.\n')
+    snippets = snippet_config()
+    snippets.snippet_doc_roots = [DocRoot("nonexistent")]
+    with pytest.raises(ConfigError, match="'nonexistent'"):
+        snippet_regions.run(tmp_path, snippets)
+    provenance = _provenance_config(provenance_doc_roots=[DocRoot("nonexistent")])
+    with pytest.raises(ConfigError, match="'nonexistent'"):
+        research_provenance.run(tmp_path, provenance)

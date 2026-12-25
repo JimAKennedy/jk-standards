@@ -69,8 +69,8 @@
       "percent_covered": 98.74
     },
     "src/jk_standards/checks/research_provenance.py": {
-      "missing_lines": 4,
-      "percent_covered": 93.1
+      "missing_lines": 0,
+      "percent_covered": 100.0
     },
     "src/jk_standards/checks/secrets_declared.py": {
       "missing_lines": 3,
@@ -81,8 +81,8 @@
       "percent_covered": 92.24
     },
     "src/jk_standards/checks/snippet_regions.py": {
-      "missing_lines": 6,
-      "percent_covered": 91.41
+      "missing_lines": 2,
+      "percent_covered": 95.62
     },
     "src/jk_standards/checks/status_prose.py": {
       "missing_lines": 12,
@@ -102,7 +102,7 @@
     },
     "src/jk_standards/config.py": {
       "missing_lines": 9,
-      "percent_covered": 95.41
+      "percent_covered": 95.73
     },
     "src/jk_standards/emit.py": {
       "missing_lines": 35,
@@ -164,8 +164,8 @@
   "toolkit_version": "0.19.0",
   "totals": {
     "covered_lines": 3354,
-    "missing_lines": 291,
-    "num_statements": 3645,
-    "percent_covered": 90.47
+    "missing_lines": 283,
+    "num_statements": 3637,
+    "percent_covered": 90.74
   }
 }

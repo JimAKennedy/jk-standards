@@ -24,6 +24,8 @@ DEFAULT_CONFIG_NAME = "jk-standards.yaml"
 # times; deduping by root keeps it to one line per run while still emitting for
 # every distinct root (each test's tmp_path is unique, so tests see the line).
 _fail_open_reported: set[str] = set()
+# The same dedupe, per (root, doc), for a file root that git does not track.
+_untracked_root_reported: set[tuple[str, str]] = set()
 
 
 class ConfigError(Exception):
@@ -53,8 +55,16 @@ class DeclaredSecret:
 
 @dataclass
 class DocRoot:
+    """A directory of docs, or one doc named outright.
+
+    ``extensions`` select files under a directory; a root that is a file is
+    that one doc whatever its suffix. ``implicit`` marks the built-in default,
+    which may be absent because nobody wrote it.
+    """
+
     path: str
     extensions: list[str] = field(default_factory=lambda: [".md"])
+    implicit: bool = field(default=False, compare=False)
 
 
 @dataclass
@@ -113,7 +123,7 @@ class SnippetMarkerSyntax:
 
 @dataclass
 class Config:
-    doc_roots: list[DocRoot] = field(default_factory=lambda: [DocRoot("docs")])
+    doc_roots: list[DocRoot] = field(default_factory=lambda: [DocRoot("docs", implicit=True)])
     exempt_dirs: list[str] = field(default_factory=list)
     taxonomy_classes: list[str] = field(default_factory=lambda: ["generated", "gated", "archived"])
     taxonomy_extra_files: list[str] = field(default_factory=list)
@@ -588,6 +598,39 @@ def _module_min_percent(value: object) -> int | None:
     return value
 
 
+def walk_doc_roots(root: Path, cfg: Config, roots: list[DocRoot]) -> list[Path]:
+    """Every doc under ``roots``, each listed once, in root order.
+
+    A root that is a file is that one doc: it was named outright, so neither
+    its extension nor ``exempt_dirs`` filters it out. A root that is a
+    directory is searched recursively. A root that is neither is a
+    :class:`ConfigError`, because a check that skipped it would report success
+    for docs it never opened; only the built-in default root is excused.
+    """
+    out: dict[Path, None] = {}
+    for doc_root in roots:
+        base = root / doc_root.path
+        if base.is_file():
+            out[base] = None
+            continue
+        if not base.is_dir():
+            if doc_root.implicit:
+                continue
+            raise ConfigError(
+                f"doc root {doc_root.path!r} does not exist — correct or remove the "
+                f"doc_roots entry (git does not keep an empty directory)"
+            )
+        for path in sorted(base.rglob("*")):
+            if not path.is_file():
+                continue
+            if not any(path.name.endswith(ext) for ext in doc_root.extensions):
+                continue
+            if any(path.relative_to(root).as_posix().startswith(d) for d in cfg.exempt_dirs):
+                continue
+            out[path] = None
+    return list(out)
+
+
 def iter_docs(root: Path, cfg: Config) -> list[Path]:
     """All git-tracked doc files under the configured doc roots, exempt dirs removed.
 
@@ -605,26 +648,26 @@ def iter_docs(root: Path, cfg: Config) -> list[Path]:
     # sidesteps any import-cycle risk on the zero-dependency load path.
     from jk_standards import gitutil
 
-    out: list[Path] = []
-    for doc_root in cfg.doc_roots:
-        base = root / doc_root.path
-        if not base.is_dir():
-            continue
-        for path in sorted(base.rglob("*")):
-            if not path.is_file():
-                continue
-            if not any(path.name.endswith(ext) for ext in doc_root.extensions):
-                continue
-            rel = path.relative_to(root).as_posix()
-            if any(rel.startswith(d) for d in cfg.exempt_dirs):
-                continue
-            out.append(path)
-
+    out = walk_doc_roots(root, cfg, cfg.doc_roots)
     tracked = gitutil.tracked_paths(root)
     if tracked is None:
         _report_fail_open(root)
         return out
+    for doc_root in cfg.doc_roots:
+        path = root / doc_root.path
+        rel = path.relative_to(root).as_posix()  # drops a leading "./"
+        if path.is_file() and rel not in tracked:
+            _report_untracked_root(root, rel)
     return [p for p in out if p.relative_to(root).as_posix() in tracked]
+
+
+def _report_untracked_root(root: Path, path: str) -> None:
+    """Say, once per run, that a doc named outright is not being checked."""
+    key = (str(root), path)
+    if key in _untracked_root_reported:
+        return
+    _untracked_root_reported.add(key)
+    output.summary(f"iter_docs: {path} is a doc root but git does not track it — not checked")
 
 
 def _report_fail_open(root: Path) -> None:

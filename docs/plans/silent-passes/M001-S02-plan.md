@@ -12,7 +12,7 @@ Status: current (2026-12-24)
 
 ## Task status
 
-- [ ] Task 1 — one doc-root walker, file roots and missing roots
+- [x] Task 1 — one doc-root walker, file roots and missing roots
 - [ ] Task 2 — a class on a file root
 
 ## Definition of Done

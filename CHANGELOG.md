@@ -82,6 +82,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   check left the working tree modified. Every configured doc is now
   snapshotted before any generator runs and restored after each one, and a
   shared command runs once.
+- **A doc root that is a file, or that does not exist, is no longer ignored**
+  (`src/jk_standards/config.py`; closes
+  [#155](https://github.com/JimAKennedy/jk-standards/issues/155)): a
+  `doc_roots` entry may name a single file such as `README.md`, and an entry
+  that does not exist is a config error (exit 2) naming it. The same applies
+  to the roots of `snippet_regions` and `research_provenance`. **On upgrade,
+  a config with a mistyped or stale root starts to fail**; its docs were not
+  being checked. The built-in default `docs/` may still be absent.
 
 ## [0.19.0] - 2026-09-20
 

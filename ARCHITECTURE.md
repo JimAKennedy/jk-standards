@@ -35,7 +35,9 @@ site under `site/`. The parts a reader reasons about in isolation:
   read.
 - **Config model** (`src/jk_standards/config.py`) — loads `jk-standards.yaml`
   into a `Config` dataclass; every field has a default so an absent config
-  still yields a usable one.
+  still yields a usable one. It also owns the one walk over the configured doc
+  roots that every doc-reading check shares, which refuses a root that does
+  not exist.
 - **Emitters** (`src/jk_standards/emit.py`) — project Python truth (the check
   registry, the config schema, the skills catalog) into the site's tracked JSON
   fixtures under `site/src/generated/`.

@@ -13,24 +13,24 @@ Status: current (2026-12-24)
 ## Task status
 
 - [x] Task 1 — named trailers in doc-drift
-- [ ] Task 2 — docs, the skill, and this repo turns the setting on
+- [x] Task 2 — docs, the skill, and this repo turns the setting on
 
 ## Definition of Done
 
 Copied from the ledger:
 
-- [ ] `Docs-Not-Affected: <doc>: <reason>` satisfies only the mappings for
+- [x] `Docs-Not-Affected: <doc>: <reason>` satisfies only the mappings for
       that doc
-- [ ] A setting, off by default, requires every trailer to name a doc. With
+- [x] A setting, off by default, requires every trailer to name a doc. With
       it on, an unnamed trailer satisfies nothing, and the error shows how
       to name one and says that a new commit in the range is enough.
-- [ ] With the setting off, an unnamed trailer behaves as it does in 0.19.0
-- [ ] A trailer naming a doc that no mapping has is an error with the
+- [x] With the setting off, an unnamed trailer behaves as it does in 0.19.0
+- [x] A trailer naming a doc that no mapping has is an error with the
       setting on, and a warning with it off
-- [ ] The output lists which mapping each trailer satisfied
-- [ ] The checks and configuration references, the drift map's header and
+- [x] The output lists which mapping each trailer satisfied
+- [x] The checks and configuration references, the drift map's header and
       the `doc-anti-drift` skill describe the named form
-- [ ] This repository turns the setting on
+- [x] This repository turns the setting on
 
 ## Validation
 

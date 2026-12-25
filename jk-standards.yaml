@@ -51,6 +51,11 @@ count_drift:
 
 drift_map: .github/docs-drift-map.yml
 
+doc_drift:
+  # A trailer excuses only the doc it names, so one reason cannot wave through
+  # a second doc nobody looked at.
+  require_named_trailers: true
+
 doc_completeness:
   # `archived` docs are frozen; `plan` docs (see taxonomy above) are the
   # delivery programme's own working records, governed by the `ledger` check.

@@ -83,6 +83,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   already starts with a mapped doc's path and a colon used to excuse every
   mapping, and now excuses that doc alone. A path that no mapping has gives a
   warning.
+- **This repository requires named trailers** (`jk-standards.yaml`), and the
+  `doc-anti-drift` skill teaches the named form.
 
 ### Fixed
 

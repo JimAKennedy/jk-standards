@@ -105,7 +105,7 @@ jobs:
 The workflow checks out the PR with `fetch-depth: 0`, installs jk-standards
 at the pinned ref, and runs `jk-standards all`. First-run failures name
 the exact drift; fix by either updating the doc or adding a
-`Docs-Not-Affected: <reason>` trailer to a commit in the range.
+`Docs-Not-Affected: <doc>: <reason>` trailer to a commit in the range.
 
 A companion reusable workflow, `pre-commit.yml`, runs your pre-commit hooks
 in CI from the same shape of caller. Reach for it when a repo wants a CI gate

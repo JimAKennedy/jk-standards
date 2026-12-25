@@ -78,38 +78,38 @@ what.
 **Plan:** M001-S03-plan.md
 **Validation:** format, unit, emit-fresh, discipline, gate
 **Evidence:** evidence/M001-S03.md
-**Status:** in-progress
+**Status:** done
 
 **Definition of Done**
 
-- [ ] `Docs-Not-Affected: <doc>: <reason>` satisfies only the mappings for
+- [x] `Docs-Not-Affected: <doc>: <reason>` satisfies only the mappings for
       that doc
-- [ ] A setting, off by default, requires every trailer to name a doc. With
+- [x] A setting, off by default, requires every trailer to name a doc. With
       it on, an unnamed trailer satisfies nothing, and the error shows how
       to name one and says that a new commit in the range is enough.
-- [ ] With the setting off, an unnamed trailer behaves as it does in 0.19.0
-- [ ] A trailer naming a doc that no mapping has is an error with the
+- [x] With the setting off, an unnamed trailer behaves as it does in 0.19.0
+- [x] A trailer naming a doc that no mapping has is an error with the
       setting on, and a warning with it off
-- [ ] The output lists which mapping each trailer satisfied
-- [ ] The checks and configuration references, the drift map's header and
+- [x] The output lists which mapping each trailer satisfied
+- [x] The checks and configuration references, the drift map's header and
       the `doc-anti-drift` skill describe the named form
-- [ ] This repository turns the setting on
+- [x] This repository turns the setting on
 
 | ID | Issue | Item | Lands in | Verification | Status |
 |---|---|---|---|---|---|
-| T1 | #154 | A trailer can name its doc, and then excuses only that doc's mappings | `src/jk_standards/checks/doc_drift.py` | pytest case from the issue: two mappings, one named trailer, the other mapping fails | `open` |
-| T2 | #154 | A setting that requires named trailers, off by default | `src/jk_standards/config.py`, `src/jk_standards/checks/doc_drift.py` | pytest cases with the setting on and off | `open` |
-| T3 | #154 | A trailer that names an unmapped doc is reported, so a typo is not an excuse | `src/jk_standards/checks/doc_drift.py` | pytest cases for the error and the warning | `open` |
-| T4 | #154 | The summary lists the mapping each trailer satisfied | `src/jk_standards/checks/doc_drift.py` | pytest case over the output | `open` |
-| T5 | #154 | Trailers already in the range when the setting is turned on: an unnamed one satisfies nothing, and a named trailer on a new commit fixes it without rewriting history | `src/jk_standards/checks/doc_drift.py`, `docs/checks.md` | pytest case: an old unnamed trailer plus a new named one passes | `open` |
-| T6 | assess | Docs, skill and changelog for the named form and the setting | `docs/`, `site/`, `skills/doc-anti-drift/SKILL.md`, `.github/docs-drift-map.yml`, `CHANGELOG.md` | `doc-drift` and `emit-fresh` green; `skill-lint` green | `open` |
+| T1 | #154 | A trailer can name its doc, and then excuses only that doc's mappings | `src/jk_standards/checks/doc_drift.py` | pytest case from the issue: two mappings, one named trailer, the other mapping fails | `done` |
+| T2 | #154 | A setting that requires named trailers, off by default | `src/jk_standards/config.py`, `src/jk_standards/checks/doc_drift.py` | pytest cases with the setting on and off | `done` |
+| T3 | #154 | A trailer that names an unmapped doc is reported, so a typo is not an excuse | `src/jk_standards/checks/doc_drift.py` | pytest cases for the error and the warning | `done` |
+| T4 | #154 | The summary lists the mapping each trailer satisfied | `src/jk_standards/checks/doc_drift.py` | pytest case over the output | `done` |
+| T5 | #154 | Trailers already in the range when the setting is turned on: an unnamed one satisfies nothing, and a named trailer on a new commit fixes it without rewriting history | `src/jk_standards/checks/doc_drift.py`, `docs/checks.md` | pytest case: an old unnamed trailer plus a new named one passes | `done` |
+| T6 | assess | Docs, skill and changelog for the named form and the setting | `docs/`, `site/`, `skills/doc-anti-drift/SKILL.md`, `.github/docs-drift-map.yml`, `CHANGELOG.md` | `doc-drift` and `emit-fresh` green; `skill-lint` green | `done` |
 
 ### Slice M001/S04 — Slices that wait for something outside the ledger
 
 **Plan:** M001-S04-plan.md
 **Validation:** format, unit, discipline, gate
 **Evidence:** evidence/M001-S04.md
-**Status:** open
+**Status:** in-progress
 
 **Definition of Done**
 

@@ -161,7 +161,7 @@
       "percent_covered": 91.3
     }
   },
-  "toolkit_version": "0.19.0",
+  "toolkit_version": "0.20.0",
   "totals": {
     "covered_lines": 3454,
     "missing_lines": 281,

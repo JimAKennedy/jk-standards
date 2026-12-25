@@ -20,6 +20,7 @@ doc_roots:                    # where docs live; default: docs/ (*.md)
   - path: site/src/content/docs
     extensions: [".mdx"]
   - path: README.md           # a file is a root of that one doc
+    class: gated              # its class, when it has no front matter
 
 exempt_dirs:                  # prefix-matched; frozen dated records
   - docs/reviews/
@@ -317,6 +318,13 @@ configured, the default `docs/` may be absent. A file root that git does not
 track is not checked, and the output says so. The `doc_roots` under
 `snippet_regions:` and `research_provenance:` follow the same rules for files
 and missing entries.
+
+A file root may also state its lifecycle class, for a doc such as a README
+whose front matter would show on the page it is read from:
+`{path: README.md, class: gated}`. Every check that reads a doc's class uses
+it when the doc has no front matter of its own. When both are present and
+disagree, `doc-taxonomy` fails. `class:` on a directory, or in the
+`doc_roots` of a single check, is a config error.
 
 ## CLI
 

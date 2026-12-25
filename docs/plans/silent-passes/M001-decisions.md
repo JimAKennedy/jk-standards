@@ -43,3 +43,7 @@ behalf while planning and executing M001 (silent passes). Append-only.
   listed once, and a file root is not filtered by `exempt_dirs`. — **Why:**
   naming a file outright is more specific than exempting its directory, and
   a double listing would report each finding twice.
+- **Decision (judgment call, Task 2):** `class:` is refused in the
+  `doc_roots` lists of `snippet_regions` and `research_provenance`. —
+  **Why:** the class belongs to the doc, not to one check, and ignoring the
+  key there would be another silent pass.

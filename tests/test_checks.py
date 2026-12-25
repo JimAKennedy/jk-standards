@@ -11,6 +11,7 @@ from jk_standards.checks import (
     behavioral_claims,
     boundaries,
     count_drift,
+    doc_completeness,
     doc_taxonomy,
     file_line_refs,
     generated_freshness,
@@ -1227,3 +1228,65 @@ def test_checks_with_their_own_roots_refuse_a_missing_one(tmp_path):
     provenance = _provenance_config(provenance_doc_roots=[DocRoot("nonexistent")])
     with pytest.raises(ConfigError, match="'nonexistent'"):
         research_provenance.run(tmp_path, provenance)
+
+
+# --- a class stated on a file root (#155) ------------------------------------
+
+
+def _classed_readme(tmp_path, klass: str | None, text: str, **overrides) -> Config:
+    write(tmp_path, "README.md", text)
+    return Config(doc_roots=[DocRoot("README.md", klass=klass)], **overrides)
+
+
+def test_root_class_satisfies_taxonomy_without_front_matter(tmp_path):
+    assert doc_taxonomy.run(tmp_path, _classed_readme(tmp_path, "gated", "# R\n")) == 0
+    assert doc_taxonomy.run(tmp_path, _classed_readme(tmp_path, None, "# R\n")) == 1
+
+
+def test_root_class_outside_the_vocabulary_is_flagged(tmp_path, capsys):
+    assert doc_taxonomy.run(tmp_path, _classed_readme(tmp_path, "gatde", "# R\n")) == 1
+    assert "gatde" in capsys.readouterr().err
+
+
+def test_root_class_disagreeing_with_front_matter_is_flagged(tmp_path, capsys):
+    text = "---\nclass: archived\n---\n# R\n"
+    assert doc_taxonomy.run(tmp_path, _classed_readme(tmp_path, "archived", text)) == 0
+    assert doc_taxonomy.run(tmp_path, _classed_readme(tmp_path, "gated", text)) == 1
+    err = capsys.readouterr().err
+    assert "'archived'" in err
+    assert "'gated'" in err
+
+
+def test_root_class_is_honoured_by_status_prose(tmp_path):
+    text = "Status: shipped\n"  # undated, so a gated doc fails
+    assert status_prose.run(tmp_path, _classed_readme(tmp_path, "gated", text)) == 1
+    assert status_prose.run(tmp_path, _classed_readme(tmp_path, "archived", text)) == 0
+
+
+def test_root_class_is_honoured_by_count_drift(tmp_path):
+    triggers = {"count_triggers": [r"checks?\s+ship"]}
+    text = "12 checks ship today.\n"
+    assert count_drift.run(tmp_path, _classed_readme(tmp_path, "gated", text, **triggers)) == 1
+    assert count_drift.run(tmp_path, _classed_readme(tmp_path, "archived", text, **triggers)) == 0
+
+
+def test_root_class_is_honoured_by_doc_completeness(tmp_path):
+    write(tmp_path, ".github/docs-drift-map.yml", "version: 1\n")
+    assert doc_completeness.run(tmp_path, _classed_readme(tmp_path, "gated", "# R\n")) == 1
+    assert doc_completeness.run(tmp_path, _classed_readme(tmp_path, "archived", "# R\n")) == 0
+
+
+def test_root_class_is_honoured_by_research_provenance(tmp_path):
+    _write_bib(tmp_path, "ref-real")
+    text = "A claim [1](#ref-missing).\n"
+    bib = {"provenance_bib_file": BIB}
+    assert research_provenance.run(tmp_path, _classed_readme(tmp_path, "gated", text, **bib)) == 1
+    assert (
+        research_provenance.run(tmp_path, _classed_readme(tmp_path, "archived", text, **bib)) == 0
+    )
+
+
+def test_class_on_a_directory_root_is_a_config_error(tmp_path):
+    write(tmp_path, "docs/a.md", "# A\n")
+    with pytest.raises(ConfigError, match="'docs'.*class"):
+        doc_taxonomy.run(tmp_path, Config(doc_roots=[DocRoot("docs", klass="gated")]))

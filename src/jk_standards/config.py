@@ -14,7 +14,7 @@ from pathlib import Path
 
 import yaml
 
-from jk_standards import output
+from jk_standards import frontmatter, output
 
 DEFAULT_CONFIG_NAME = "jk-standards.yaml"
 
@@ -58,12 +58,15 @@ class DocRoot:
     """A directory of docs, or one doc named outright.
 
     ``extensions`` select files under a directory; a root that is a file is
-    that one doc whatever its suffix. ``implicit`` marks the built-in default,
-    which may be absent because nobody wrote it.
+    that one doc whatever its suffix. ``klass`` (YAML ``class:``) states the
+    lifecycle class of a file root, for a doc such as a README whose front
+    matter would show. ``implicit`` marks the built-in default, which may be
+    absent because nobody wrote it.
     """
 
     path: str
     extensions: list[str] = field(default_factory=lambda: [".md"])
+    klass: str | None = None
     implicit: bool = field(default=False, compare=False)
 
 
@@ -257,6 +260,29 @@ def _require(mapping: dict, key: str, context: str) -> object:
     return mapping[key]
 
 
+def _parse_doc_roots(entries: list, context: str, classed: bool = False) -> list[DocRoot]:
+    """Parse a ``doc_roots`` list.
+
+    Only the top-level list (``classed``) may state a class. The lists that
+    belong to one check read MDX pages by default as well.
+    """
+    default_extensions = [".md"] if classed else [".md", ".mdx"]
+    roots = []
+    for d in entries:
+        path = str(_require(d, "path", f"{context} entry"))
+        klass = d.get("class")
+        if "class" in d:
+            if not classed:
+                raise ConfigError(
+                    f"{context} entry {path!r}: class belongs on the top-level doc_roots entry"
+                )
+            if not isinstance(klass, str) or not klass:
+                raise ConfigError(f"{context} entry {path!r}: class must be a class name")
+        extensions = [str(e) for e in d.get("extensions", default_extensions)]
+        roots.append(DocRoot(path=path, extensions=extensions, klass=klass))
+    return roots
+
+
 def load_config(root: Path, config_path: Path | None = None) -> Config:
     path = config_path or root / DEFAULT_CONFIG_NAME
     if not path.exists():
@@ -267,13 +293,7 @@ def load_config(root: Path, config_path: Path | None = None) -> Config:
 
     cfg = Config()
     if "doc_roots" in data:
-        cfg.doc_roots = [
-            DocRoot(
-                path=str(_require(d, "path", "doc_roots entry")),
-                extensions=[str(e) for e in d.get("extensions", [".md"])],
-            )
-            for d in data["doc_roots"]
-        ]
+        cfg.doc_roots = _parse_doc_roots(data["doc_roots"], "doc_roots", classed=True)
     cfg.exempt_dirs = [str(d) for d in data.get("exempt_dirs", [])]
 
     taxonomy = data.get("taxonomy", {})
@@ -345,13 +365,9 @@ def load_config(root: Path, config_path: Path | None = None) -> Config:
         cfg.workflow_concurrency_ref_tokens = [str(t) for t in workflow_concurrency["ref_tokens"]]
 
     snippet = data.get("snippet_regions", {})
-    cfg.snippet_doc_roots = [
-        DocRoot(
-            path=str(_require(d, "path", "snippet_regions.doc_roots entry")),
-            extensions=[str(e) for e in d.get("extensions", [".md", ".mdx"])],
-        )
-        for d in snippet.get("doc_roots", [])
-    ]
+    cfg.snippet_doc_roots = _parse_doc_roots(
+        snippet.get("doc_roots", []), "snippet_regions.doc_roots"
+    )
     cfg.snippet_source_roots = [
         SourceRoot(
             path=str(_require(s, "path", "snippet_regions.source_roots entry")),
@@ -373,13 +389,9 @@ def load_config(root: Path, config_path: Path | None = None) -> Config:
         provenance.get("anchor_pattern", cfg.provenance_anchor_pattern)
     )
     cfg.provenance_phrase = str(provenance.get("phrase", cfg.provenance_phrase))
-    cfg.provenance_doc_roots = [
-        DocRoot(
-            path=str(_require(d, "path", "research_provenance.doc_roots entry")),
-            extensions=[str(e) for e in d.get("extensions", [".md", ".mdx"])],
-        )
-        for d in provenance.get("doc_roots", [])
-    ]
+    cfg.provenance_doc_roots = _parse_doc_roots(
+        provenance.get("doc_roots", []), "research_provenance.doc_roots"
+    )
 
     cfg.boundaries = [
         BoundaryRule(
@@ -620,6 +632,11 @@ def walk_doc_roots(root: Path, cfg: Config, roots: list[DocRoot]) -> list[Path]:
                 f"doc root {doc_root.path!r} does not exist — correct or remove the "
                 f"doc_roots entry (git does not keep an empty directory)"
             )
+        if doc_root.klass is not None:
+            raise ConfigError(
+                f"doc root {doc_root.path!r} is a directory, so it cannot state a class — "
+                f"class: is for a root that is one file"
+            )
         for path in sorted(base.rglob("*")):
             if not path.is_file():
                 continue
@@ -629,6 +646,19 @@ def walk_doc_roots(root: Path, cfg: Config, roots: list[DocRoot]) -> list[Path]:
                 continue
             out[path] = None
     return list(out)
+
+
+def root_class(root: Path, cfg: Config, path: Path) -> str | None:
+    """The class a file root states for ``path``, or None when none does."""
+    for doc_root in cfg.doc_roots:
+        if doc_root.klass is not None and root / doc_root.path == path:
+            return doc_root.klass
+    return None
+
+
+def doc_class(root: Path, cfg: Config, path: Path, text: str) -> str | None:
+    """A doc's lifecycle class: its own front matter, else its file root's class."""
+    return frontmatter.read_class(text) or root_class(root, cfg, path)
 
 
 def iter_docs(root: Path, cfg: Config) -> list[Path]:

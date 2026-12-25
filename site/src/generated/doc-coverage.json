@@ -761,7 +761,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 95,
+      "lineno": 98,
       "name": "BoundaryRule",
       "signals": {
         "docstring": true,
@@ -773,7 +773,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 89,
+      "lineno": 92,
       "name": "ClaimSource",
       "signals": {
         "docstring": false,
@@ -785,7 +785,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 125,
+      "lineno": 128,
       "name": "Config",
       "signals": {
         "docstring": false,
@@ -833,7 +833,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 83,
+      "lineno": 86,
       "name": "ForbiddenPhrase",
       "signals": {
         "docstring": false,
@@ -845,7 +845,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 77,
+      "lineno": 80,
       "name": "GeneratedDoc",
       "signals": {
         "docstring": false,
@@ -857,7 +857,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 112,
+      "lineno": 115,
       "name": "SnippetMarkerSyntax",
       "signals": {
         "docstring": true,
@@ -869,7 +869,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "class",
-      "lineno": 71,
+      "lineno": 74,
       "name": "SourceRoot",
       "signals": {
         "docstring": false,
@@ -893,7 +893,19 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "function",
-      "lineno": 634,
+      "lineno": 659,
+      "name": "doc_class",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": true
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/config.py",
+      "kind": "function",
+      "lineno": 664,
       "name": "iter_docs",
       "signals": {
         "docstring": true,
@@ -905,7 +917,7 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "function",
-      "lineno": 260,
+      "lineno": 286,
       "name": "load_config",
       "signals": {
         "docstring": false,
@@ -917,7 +929,19 @@
       "documented": true,
       "file": "src/jk_standards/config.py",
       "kind": "function",
-      "lineno": 601,
+      "lineno": 651,
+      "name": "root_class",
+      "signals": {
+        "docstring": true,
+        "drift": true,
+        "mention": false
+      }
+    },
+    {
+      "documented": true,
+      "file": "src/jk_standards/config.py",
+      "kind": "function",
+      "lineno": 613,
       "name": "walk_doc_roots",
       "signals": {
         "docstring": true,

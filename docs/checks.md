@@ -18,6 +18,11 @@ Every doc under the configured roots must carry YAML front-matter
 [verified: test_checks::test_missing_class_flagged], as does an unknown
 class value [verified: test_checks::test_invalid_class_flagged].
 
+A `doc_roots` entry that names one file may state the class instead
+[verified: test_checks::test_root_class_satisfies_taxonomy_without_front_matter].
+If the doc also has front matter and the two disagree, the check fails
+[verified: test_checks::test_root_class_disagreeing_with_front_matter_is_flagged].
+
 The class is the contract the other checks key off: gated docs are linted
 and drift-mapped, archived docs are exempt, generated docs are
 freshness-checked.

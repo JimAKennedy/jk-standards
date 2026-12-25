@@ -13,21 +13,21 @@ Status: current (2026-12-24)
 ## Task status
 
 - [x] Task 1 — one doc-root walker, file roots and missing roots
-- [ ] Task 2 — a class on a file root
+- [x] Task 2 — a class on a file root
 
 ## Definition of Done
 
 Copied from the ledger:
 
-- [ ] A `doc_roots` entry that names a file governs that one doc
-- [ ] A configured root that does not exist is a config error (exit 2) that
+- [x] A `doc_roots` entry that names a file governs that one doc
+- [x] A configured root that does not exist is a config error (exit 2) that
       names the entry. The built-in default root, which nobody wrote, never
       causes one.
-- [ ] A root entry may carry `class:`, and every check that reads a doc's
+- [x] A root entry may carry `class:`, and every check that reads a doc's
       class honours it, so a README needs no front matter
-- [ ] The `snippet_regions` and `research_provenance` doc roots follow the
+- [x] The `snippet_regions` and `research_provenance` doc roots follow the
       same rules
-- [ ] The configuration references and the CHANGELOG cover all of this, and
+- [x] The configuration references and the CHANGELOG cover all of this, and
       the CHANGELOG says that a missing root now fails
 
 ## Validation

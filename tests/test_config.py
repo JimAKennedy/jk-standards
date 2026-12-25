@@ -644,3 +644,40 @@ def test_secrets_rejects_out_of_shape(tmp_path, body, fragment):
     with pytest.raises(ConfigError, match=None) as exc:
         _secrets_cfg(tmp_path, body)
     assert fragment in str(exc.value)
+
+
+# --- doc_roots class: (#155) --------------------------------------------------
+
+
+def test_doc_root_class_parsed(tmp_path):
+    write(tmp_path, "jk-standards.yaml", "doc_roots:\n  - {path: README.md, class: gated}\n")
+    assert load_config(tmp_path).doc_roots == [DocRoot("README.md", klass="gated")]
+
+
+@pytest.mark.parametrize("value", ["[gated]", "''", "3", "null"])
+def test_doc_root_class_must_be_a_name(tmp_path, value):
+    write(tmp_path, "jk-standards.yaml", f"doc_roots:\n  - {{path: README.md, class: {value}}}\n")
+    with pytest.raises(ConfigError, match="class"):
+        load_config(tmp_path)
+
+
+@pytest.mark.parametrize("section", ["snippet_regions", "research_provenance"])
+def test_class_belongs_on_the_top_level_doc_roots(tmp_path, section):
+    text = f"{section}:\n  doc_roots:\n    - {{path: README.md, class: gated}}\n"
+    write(tmp_path, "jk-standards.yaml", text)
+    with pytest.raises(ConfigError, match="top-level doc_roots"):
+        load_config(tmp_path)
+
+
+def test_doc_root_default_extensions_differ_by_section(tmp_path):
+    """The checks that read MDX pages keep .mdx in their own default."""
+    text = (
+        "doc_roots:\n  - path: docs\n"
+        "snippet_regions:\n  doc_roots:\n    - path: docs\n"
+        "research_provenance:\n  doc_roots:\n    - path: docs\n"
+    )
+    write(tmp_path, "jk-standards.yaml", text)
+    cfg = load_config(tmp_path)
+    assert cfg.doc_roots[0].extensions == [".md"]
+    assert cfg.snippet_doc_roots[0].extensions == [".md", ".mdx"]
+    assert cfg.provenance_doc_roots[0].extensions == [".md", ".mdx"]

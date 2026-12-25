@@ -21,8 +21,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from jk_standards import frontmatter, output
-from jk_standards.config import Config, iter_docs
+from jk_standards import output
+from jk_standards.config import Config, doc_class, iter_docs
 
 _SPELLED = (
     "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|"
@@ -57,7 +57,7 @@ def run(root: Path, cfg: Config) -> int:
     errors = 0
     for path in iter_docs(root, cfg):
         text = path.read_text(encoding="utf-8", errors="replace")
-        if frontmatter.read_class(text) == "archived":
+        if doc_class(root, cfg, path, text) == "archived":
             continue
         lines = text.splitlines()
         if _whole_file_exempt(lines):

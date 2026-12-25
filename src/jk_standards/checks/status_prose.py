@@ -18,8 +18,8 @@ import re
 from datetime import date
 from pathlib import Path
 
-from jk_standards import frontmatter, gitutil, output
-from jk_standards.config import Config, iter_docs
+from jk_standards import gitutil, output
+from jk_standards.config import Config, doc_class, iter_docs
 
 # Repeated verbatim by the two progress-claim patterns below; named once so the
 # wording cannot drift between them.
@@ -63,7 +63,7 @@ def run(root: Path, cfg: Config, base: str | None = None) -> int:
     gated: list[tuple[str, str]] = []  # (rel, text) for the accuracy arm below
     for path in iter_docs(root, cfg):
         text = path.read_text(encoding="utf-8", errors="replace")
-        if frontmatter.read_class(text) != "gated":
+        if doc_class(root, cfg, path, text) != "gated":
             continue
         rel = path.relative_to(root).as_posix()
         gated.append((rel, text))

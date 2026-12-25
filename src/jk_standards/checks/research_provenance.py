@@ -31,7 +31,7 @@ import re
 from pathlib import Path
 
 from jk_standards import frontmatter, output
-from jk_standards.config import Config, walk_doc_roots
+from jk_standards.config import Config, doc_class, walk_doc_roots
 
 # The escape-hatch marker. Matched anywhere on the line regardless of the
 # surrounding comment syntax (.md `<!-- -->`, .mdx `{/* */}`, `#`).
@@ -98,7 +98,7 @@ def run(root: Path, cfg: Config) -> int:
     for path in _iter_provenance_docs(root, cfg):
         rel = path.relative_to(root).as_posix()
         text = path.read_text(encoding="utf-8", errors="replace")
-        if frontmatter.read_class(text) == "archived":
+        if doc_class(root, cfg, path, text) == "archived":
             continue
         lines = text.splitlines()
 

@@ -50,35 +50,35 @@ what.
 **Plan:** M001-S02-plan.md
 **Validation:** format, unit, emit-fresh, discipline, gate
 **Evidence:** evidence/M001-S02.md
-**Status:** in-progress
+**Status:** done
 
 **Definition of Done**
 
-- [ ] A `doc_roots` entry that names a file governs that one doc
-- [ ] A configured root that does not exist is a config error (exit 2) that
+- [x] A `doc_roots` entry that names a file governs that one doc
+- [x] A configured root that does not exist is a config error (exit 2) that
       names the entry. The built-in default root, which nobody wrote, never
       causes one.
-- [ ] A root entry may carry `class:`, and every check that reads a doc's
+- [x] A root entry may carry `class:`, and every check that reads a doc's
       class honours it, so a README needs no front matter
-- [ ] The `snippet_regions` and `research_provenance` doc roots follow the
+- [x] The `snippet_regions` and `research_provenance` doc roots follow the
       same rules
-- [ ] The configuration references and the CHANGELOG cover all of this, and
+- [x] The configuration references and the CHANGELOG cover all of this, and
       the CHANGELOG says that a missing root now fails
 
 | ID | Issue | Item | Lands in | Verification | Status |
 |---|---|---|---|---|---|
-| D1 | #155 | A root that is a file is a root of that one document | `src/jk_standards/config.py` | pytest case: a `README.md` root with no class fails `doc-taxonomy` | `open` |
-| D2 | #155 | A configured root that does not exist is a config error | `src/jk_standards/config.py` | pytest cases for the exit code, the named entry and the exempt default | `open` |
-| D3 | #155 | A root entry can state its doc's class. Front matter that disagrees with it is reported rather than one silently winning. | `src/jk_standards/config.py`, `src/jk_standards/frontmatter.py`, the checks that call `read_class` | pytest cases for `doc-taxonomy`, `status-prose`, `count-drift`, `doc-completeness` and `research-provenance` | `open` |
-| D4 | assess | `snippet-regions` and `research-provenance` walk their own roots with the same silent skip. Confirmed for `snippet-regions`: a dangling reference in a `README.md` root passes and the same file under `docs/` fails. | `src/jk_standards/checks/snippet_regions.py`, `src/jk_standards/checks/research_provenance.py` | pytest cases for a file root and a missing root in each | `open` |
-| D5 | assess | Docs, config schema and changelog, with the upgrade effect stated | `docs/configuration.md`, `site/`, `CHANGELOG.md` | `doc-drift` and `emit-fresh` green | `open` |
+| D1 | #155 | A root that is a file is a root of that one document | `src/jk_standards/config.py` | pytest case: a `README.md` root with no class fails `doc-taxonomy` | `done` |
+| D2 | #155 | A configured root that does not exist is a config error | `src/jk_standards/config.py` | pytest cases for the exit code, the named entry and the exempt default | `done` |
+| D3 | #155 | A root entry can state its doc's class. Front matter that disagrees with it is reported rather than one silently winning. | `src/jk_standards/config.py`, `src/jk_standards/frontmatter.py`, the checks that call `read_class` | pytest cases for `doc-taxonomy`, `status-prose`, `count-drift`, `doc-completeness` and `research-provenance` | `done` |
+| D4 | assess | `snippet-regions` and `research-provenance` walk their own roots with the same silent skip. Confirmed for `snippet-regions`: a dangling reference in a `README.md` root passes and the same file under `docs/` fails. | `src/jk_standards/checks/snippet_regions.py`, `src/jk_standards/checks/research_provenance.py` | pytest cases for a file root and a missing root in each | `done` |
+| D5 | assess | Docs, config schema and changelog, with the upgrade effect stated | `docs/configuration.md`, `site/`, `CHANGELOG.md` | `doc-drift` and `emit-fresh` green | `done` |
 
 ### Slice M001/S03 — Trailers that name the doc they excuse
 
 **Plan:** M001-S03-plan.md
 **Validation:** format, unit, emit-fresh, discipline, gate
 **Evidence:** evidence/M001-S03.md
-**Status:** open
+**Status:** in-progress
 
 **Definition of Done**
 

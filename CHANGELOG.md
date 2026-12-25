@@ -90,6 +90,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   to the roots of `snippet_regions` and `research_provenance`. **On upgrade,
   a config with a mistyped or stale root starts to fail**; its docs were not
   being checked. The built-in default `docs/` may still be absent.
+- **A file root may state its own class** (`src/jk_standards/config.py`,
+  `src/jk_standards/checks/doc_taxonomy.py`; also
+  [#155](https://github.com/JimAKennedy/jk-standards/issues/155)):
+  `{path: README.md, class: gated}` governs a doc whose front matter would be
+  visible to readers. Front matter that disagrees fails `doc-taxonomy`.
 
 ## [0.19.0] - 2026-09-20
 

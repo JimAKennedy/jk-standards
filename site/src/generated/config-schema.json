@@ -73,6 +73,7 @@
             ".md"
           ],
           "implicit": true,
+          "klass": null,
           "path": "docs"
         }
       ],
